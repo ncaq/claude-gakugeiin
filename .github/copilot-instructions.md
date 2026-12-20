@@ -35,7 +35,7 @@ F#アナライザーによるリントは以下のコマンドで実行できま
 
 ```console
 dotnet build
-dotnet msbuild FSharpProject.slnx /t:AnalyzeFSharpProject
+dotnet msbuild ClaudeGakugeiin.slnx /t:AnalyzeFSharpProject
 ```
 
 統合チェックにも含まれています。

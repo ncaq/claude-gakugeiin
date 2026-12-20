@@ -1,4 +1,6 @@
 {
+  description = "Easy connector to Claude Console API";
+
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-parts.url = "github:hercules-ci/flake-parts";
@@ -38,10 +40,10 @@
           version =
             let
               m = builtins.match ".*<Version>([^<]+)</Version>.*" (
-                builtins.readFile ./src/FSharpProject/FSharpProject.fsproj
+                builtins.readFile ./src/ClaudeGakugeiin/ClaudeGakugeiin.fsproj
               );
             in
-            if m == null then throw "FSharpProject.fsprojに<Version>が見つかりません" else builtins.head m;
+            if m == null then throw "ClaudeGakugeiin.fsprojに<Version>が見つかりません" else builtins.head m;
 
           # F#アナライザーのCLIツール。
           # nixpkgsに存在しないためNuGetから直接パッケージ化します。
@@ -86,8 +88,8 @@
             FSharpAnalyzersExe = "${fsharp-analyzers}/lib/fsharp-analyzers-cli/FSharp.Analyzers.Cli.dll";
           };
 
-          fsharpProject = pkgs.buildDotnetModule {
-            pname = "fsharp-project";
+          claudeGakugeiin = pkgs.buildDotnetModule {
+            pname = "claude-gakugeiin";
             inherit version;
             # F#のビルドに関係しないファイルの変更で再ビルドが走らないようにソースを限定します。
             src = lib.fileset.toSource {
@@ -95,13 +97,13 @@
               fileset = lib.fileset.unions [
                 ./Directory.Build.props
                 ./Directory.Build.targets
-                ./FSharpProject.slnx
+                ./ClaudeGakugeiin.slnx
                 ./src
                 ./test
               ];
             };
-            projectFile = "src/FSharpProject/FSharpProject.fsproj";
-            testProjectFile = "test/FSharpProject.Test/FSharpProject.Test.fsproj";
+            projectFile = "src/ClaudeGakugeiin/ClaudeGakugeiin.fsproj";
+            testProjectFile = "test/ClaudeGakugeiin.Test/ClaudeGakugeiin.Test.fsproj";
             nugetDeps = ./deps.json;
             inherit dotnet-sdk dotnet-runtime;
             doCheck = true;
@@ -114,11 +116,23 @@
             # 並列数はnixpkgsのdotnetフック群と同じくNixが割り当てたコア数へ揃えます。
             # 復元はconfigurePhaseが済ませているため、ここでは復元しません。
             postCheck = ''
-              dotnet msbuild FSharpProject.slnx /t:AnalyzeFSharpProject -warnaserror \
+              dotnet msbuild ClaudeGakugeiin.slnx /t:AnalyzeFSharpProject -warnaserror \
                 -maxcpucount:"$NIX_BUILD_CORES" -p:Configuration="$dotnetBuildType"
             '';
-            executables = [ "FSharpProject" ];
-            meta.mainProgram = "FSharpProject";
+            executables = [ "ClaudeGakugeiin" ];
+            # .NETのapphostとそのラッパーはアセンブリ名で作られます。
+            # アセンブリ名は.NETの規約に従ってPascalCaseに保ち、
+            # コマンド名だけをUnixの慣習に合わせたkebab-caseにします。
+            # dotnetFixupPhaseが作ったラッパーをfixupPhaseでリネームします。
+            postFixup = ''
+              mv $out/bin/ClaudeGakugeiin $out/bin/claude-gakugeiin
+            '';
+            meta = {
+              description = "Easy connector to Claude Console API";
+              homepage = "https://github.com/ncaq/claude-gakugeiin";
+              license = lib.licenses.asl20;
+              mainProgram = "claude-gakugeiin";
+            };
           };
 
           # NuGet依存のロックファイルの再生成と整形を一回の実行で済ませます。
@@ -199,7 +213,7 @@
           };
 
           checks = {
-            fsharp-project = fsharpProject;
+            claude-gakugeiin = claudeGakugeiin;
 
             # F#アナライザーが違反を実際に失敗にできることを確かめます。
             # パッケージの更新でアナライザーの読み込み先が変わって1件も読み込まれなくなっても、
@@ -210,7 +224,7 @@
             lint-detects-violation =
               let
                 failed = pkgs.testers.testBuildFailure (
-                  fsharpProject.overrideAttrs (old: {
+                  claudeGakugeiin.overrideAttrs (old: {
                     # 要るのはpostCheckのリントだけなので、
                     # テストの実行は飛ばしてフックだけを走らせます。
                     checkPhase = ''
@@ -218,7 +232,7 @@
                       runHook postCheck
                     '';
                     postPatch = (old.postPatch or "") + ''
-                      printf '\nlet violation (s: string) = s.EndsWith "x"\n' >>src/FSharpProject/Lib.fs
+                      printf '\nlet violation (s: string) = s.EndsWith "x"\n' >>src/ClaudeGakugeiin/Lib.fs
                     '';
                   })
                 );
@@ -230,7 +244,7 @@
           };
 
           packages = {
-            default = fsharpProject;
+            default = claudeGakugeiin;
             # flake.lockの管理バージョンをre-exportすることで安定した利用を促進。
             inherit (pkgs)
               nix-fast-build

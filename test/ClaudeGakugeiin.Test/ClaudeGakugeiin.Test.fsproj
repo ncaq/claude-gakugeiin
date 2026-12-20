@@ -20,6 +20,6 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/FSharpProject/FSharpProject.fsproj" />
+    <ProjectReference Include="../../src/ClaudeGakugeiin/ClaudeGakugeiin.fsproj" />
   </ItemGroup>
 </Project>

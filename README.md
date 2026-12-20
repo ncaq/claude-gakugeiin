@@ -1,4 +1,6 @@
-# Project Name
+# claude-gakugeiin
+
+Easy connector to Claude Console API.
 
 ## Development
 
@@ -24,7 +26,7 @@ dotnet test
 
 ```console
 dotnet build
-dotnet msbuild FSharpProject.slnx /t:AnalyzeFSharpProject
+dotnet msbuild ClaudeGakugeiin.slnx /t:AnalyzeFSharpProject
 ```
 
 ### Format
@@ -51,3 +53,7 @@ nix run '.#update-deps'
 Renovateのブランチでは`update-deps`ワークフローが再生成をコミットします。
 コミットにはGitHub Appを使うので、
 リポジトリ変数`UPDATE_DEPS_APP_CLIENT_ID`とシークレット`UPDATE_DEPS_APP_PRIVATE_KEY`を設定してください。
+
+## License
+
+[Apache License 2.0](LICENSE)

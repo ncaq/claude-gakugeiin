@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ClaudeGakugeiin/ClaudeGakugeiin.fsproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/ClaudeGakugeiin.Test/ClaudeGakugeiin.Test.fsproj" />
+  </Folder>
+</Solution>

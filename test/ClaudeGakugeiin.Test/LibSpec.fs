@@ -1,7 +1,7 @@
-module FSharpProject.Test.LibSpec
+module ClaudeGakugeiin.Test.LibSpec
 
 open Xunit
-open FSharpProject
+open ClaudeGakugeiin
 
 [<Fact>]
 let ``greet embeds the name`` () =

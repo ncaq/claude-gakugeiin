@@ -4,6 +4,15 @@
     <TargetFramework>net10.0</TargetFramework>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <!-- パッケージのメタデータ。 -->
+  <PropertyGroup>
+    <Authors>ncaq</Authors>
+    <Description>Easy connector to Claude Console API</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/ncaq/claude-gakugeiin</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ncaq/claude-gakugeiin</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
   <!--
     FSharp.CoreをSDKの暗黙参照ではなく全プロジェクトで明示的に同じ版へ固定する。
 

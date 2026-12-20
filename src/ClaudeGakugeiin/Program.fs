@@ -1,4 +1,4 @@
-module FSharpProject.Program
+module ClaudeGakugeiin.Program
 
 [<EntryPoint>]
 let main (_argv: string array) : int =
