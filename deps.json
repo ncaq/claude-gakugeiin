@@ -1,0 +1,102 @@
+[
+  {
+    "pname": "FSharp.Analyzers.Build",
+    "version": "0.5.0",
+    "hash": "sha256-nkSCqy0kVUDCTvrPQzpu8dNek7sg8DeuNg0L5M06y64="
+  },
+  {
+    "pname": "FSharp.Core",
+    "version": "10.1.405",
+    "hash": "sha256-7IHGcjOMgzAcPUyUzVfCLX4RuyVzpGtOLPB5IuAMafI="
+  },
+  {
+    "pname": "G-Research.FSharp.Analyzers",
+    "version": "0.28.0",
+    "hash": "sha256-iqfaXmMb2/u08HG2QWgCdTrPC56VQERlFR9TVLyCFao="
+  },
+  {
+    "pname": "Ionide.Analyzers",
+    "version": "0.22.0",
+    "hash": "sha256-VjPFR2BiF44h8SBI6jmS9ZaMbcNRvfSVQ+hvue/mBmQ="
+  },
+  {
+    "pname": "Microsoft.Bcl.AsyncInterfaces",
+    "version": "6.0.0",
+    "hash": "sha256-49+H/iFwp+AfCICvWcqo9us4CzxApPKC37Q5Eqrw+JU="
+  },
+  {
+    "pname": "Microsoft.CodeCoverage",
+    "version": "18.13.0",
+    "hash": "sha256-EhuOhvKsGuRUMmmy/BOQ7fApFrhCZP7XPxdoI5VJLA0="
+  },
+  {
+    "pname": "Microsoft.NET.Test.Sdk",
+    "version": "18.13.0",
+    "hash": "sha256-fSDsPWbFCSgoDymlHlie4277iK0U5s6oIJMfNEUW17g="
+  },
+  {
+    "pname": "Microsoft.TestPlatform.ObjectModel",
+    "version": "18.13.0",
+    "hash": "sha256-y8HU1978VOSSNpyrW5TFYrn+uQ+Ijk0UWZYEl6I7vBU="
+  },
+  {
+    "pname": "Microsoft.TestPlatform.TestHost",
+    "version": "18.13.0",
+    "hash": "sha256-noEIjcxlGGAoHT8BPRm6P8s1Ek8TRfWxpfKnEpTUas4="
+  },
+  {
+    "pname": "Microsoft.Win32.Registry",
+    "version": "5.0.0",
+    "hash": "sha256-9kylPGfKZc58yFqNKa77stomcoNnMeERXozWJzDcUIA="
+  },
+  {
+    "pname": "System.Security.AccessControl",
+    "version": "6.0.1",
+    "hash": "sha256-Ri4m95ZBfopDUGVahbvUIzuUy9D3FQwcXprP2I6IUUE="
+  },
+  {
+    "pname": "xunit.analyzers",
+    "version": "2.4.0",
+    "hash": "sha256-1bpCA/KcA5qPCwzWSZ7f8JgXdwgn1M1IjD7AOoW7Juc="
+  },
+  {
+    "pname": "xunit.runner.visualstudio",
+    "version": "4.0.2",
+    "hash": "sha256-/ip5F2+K6n8Jjav3Xvr2nZ/xns8XNnP+iJCN5yn3hGs="
+  },
+  {
+    "pname": "xunit.v3.assert",
+    "version": "4.0.4",
+    "hash": "sha256-8Ypqhj5sTAOQYnzbu69WC0I/Y4CoSxq3iOrF/m22xu8="
+  },
+  {
+    "pname": "xunit.v3.common",
+    "version": "4.0.4",
+    "hash": "sha256-lYkH+TyeUwzh4+JJ6z+qN2OB6z0Xyh5tiiIwSao8UP0="
+  },
+  {
+    "pname": "xunit.v3.core.mtp-off",
+    "version": "4.0.4",
+    "hash": "sha256-TDpZo5Msyny6tKYJ/LPVDtiqgj8Gls3U4WQ9scd14+E="
+  },
+  {
+    "pname": "xunit.v3.extensibility.core",
+    "version": "4.0.4",
+    "hash": "sha256-UlPPE8HmCdQNWaKWZL0/0OP4ceWlyvIPVLJLeYuaDkc="
+  },
+  {
+    "pname": "xunit.v3.mtp-off",
+    "version": "4.0.4",
+    "hash": "sha256-6UeDrngpwmlu0NuA3bCm8FqJ3Wp0QNZFJ+rlQ8ERMaE="
+  },
+  {
+    "pname": "xunit.v3.runner.common",
+    "version": "4.0.4",
+    "hash": "sha256-Y9wSboI3+g/AJ8+ADEiQX/7LFcIiTKDMMj3z5M/gYKo="
+  },
+  {
+    "pname": "xunit.v3.runner.inproc.console",
+    "version": "4.0.4",
+    "hash": "sha256-os6+NLO1IWjzV4uZnN8MdBlmi1BRFzq0vONIcKuemdc="
+  }
+]

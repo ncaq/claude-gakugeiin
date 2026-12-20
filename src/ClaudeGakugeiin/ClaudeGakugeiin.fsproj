@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- flake.nixとリリースのワークフローはこの値をパッケージのバージョンとして読み取る。 -->
+    <Version>0.0.0</Version>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Lib.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+</Project>

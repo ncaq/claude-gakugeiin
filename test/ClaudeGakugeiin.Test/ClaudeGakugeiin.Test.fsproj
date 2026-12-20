@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- xunit v3のテストプロジェクトは単体で実行できるプログラムとしてビルドします。 -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="LibSpec.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <!--
+      `xunit.v3`は既定でMicrosoft.Testing.Platformを使いますが、
+      .NET 10 SDKの`dotnet test`は既定のVSTestの経路でそれを実行できずに失敗します。
+      nixpkgsのdotnetCheckHookもVSTestの経路の`dotnet test`を使うので、
+      Microsoft.Testing.Platformを使わない`xunit.v3.mtp-off`を使い、
+      xunit.runner.visualstudioを通すVSTestの経路に揃えます。
+    -->
+    <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/ClaudeGakugeiin/ClaudeGakugeiin.fsproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "fsharp-analyzers": {
+      "version": "0.43.1",
+      "commands": ["fsharp-analyzers"],
+      "rollForward": false
+    }
+  }
+}

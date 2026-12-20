@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "enabledPlugins": {
+    "commit@konoka": true,
+    "fsharp-lsp@konoka": true,
+    "fsharp-tasuke@konoka": true,
+    "kyosei@konoka": true,
+    "nix-tasuke@konoka": true,
+    "programming-tasuke@konoka": true,
+    "research@konoka": true
+  },
+  "extraKnownMarketplaces": {
+    "konoka": {
+      "source": {
+        "source": "github",
+        "repo": "ncaq/konoka"
+      }
+    }
+  }
+}

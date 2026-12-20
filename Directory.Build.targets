@@ -1,0 +1,28 @@
+<Project>
+  <!--
+    アナライザーのフラグはNuGetのnuget.g.props($(Pkg...)変数の定義元)より後に
+    評価される必要があるため、Directory.Build.propsではなくこちらに置く。
+    プロパティの値は実行コマンドへそのまま埋め込まれるため、
+    途中で改行すると壊れる。1行で書く必要がある。
+  -->
+  <PropertyGroup>
+    <!--
+      CLIツール本体の`fsharp-analyzers`は`.config/dotnet-tools.json`で版を固定している。
+      Nixの環境ではflake.nixが環境変数FSharpAnalyzersExeでNixの用意したCLIを指定する。
+      Nixを使わない環境では`dotnet tool restore`で導入した`dotnet fsharp-analyzers`が使われる。
+    -->
+    <!-- exclude-filesはobj配下のAssemblyInfo.fsなどの自動生成ソースを解析から除外する。 -->
+    <!--
+      CLIは別プロセスなのでMSBuildのグローバルプロパティを引き継がず、
+      configurationフラグが無いとDebug固定で解析してしまう。
+      解析対象の構成をmsbuild側の指定へ追従させるために明示的に引き渡す。
+    -->
+    <!--
+      アナライザーの診断は重大度を問わず全てエラーとして扱う。
+      HintやInfoはCLIの出力がMSBuildの警告の書式にならず、
+      `-warnaserror`を付けても失敗へ昇格されないため、
+      付けたままでは統合チェックを素通りしてしまう。
+    -->
+    <FSharpAnalyzersOtherFlags>--analyzers-path "$(PkgG-Research_FSharp_Analyzers)/analyzers/dotnet/fs" --analyzers-path "$(PkgIonide_Analyzers)/analyzers/dotnet/fs" --exclude-files "**/obj/**" --treat-as-error "*" --configuration $(Configuration)</FSharpAnalyzersOtherFlags>
+  </PropertyGroup>
+</Project>
