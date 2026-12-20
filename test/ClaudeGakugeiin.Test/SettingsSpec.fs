@@ -53,7 +53,7 @@ let ``a relative JARVIS_AUTHD_SOCK is resolved against the current directory`` (
 [<Theory>]
 [<InlineData("/run/hatch/auth/")>]
 [<InlineData("..")>]
-let ``a JARVIS_AUTHD_SOCK that is not a file path is a credential failure`` (path: string) =
+let ``a JARVIS_AUTHD_SOCK that is not a file path is a setting failure`` (path: string) =
     let failure =
         Assert.Throws<AskFailure.AskFailed>(
             Action(fun () ->
@@ -61,7 +61,7 @@ let ``a JARVIS_AUTHD_SOCK that is not a file path is a credential failure`` (pat
                 |> ignore<Settings.Settings>)
         )
 
-    Assert.Equal("credential_error", AskFailure.kind failure.reason)
+    Assert.Equal("setting_error", AskFailure.kind failure.reason)
     Assert.Contains("JARVIS_AUTHD_SOCK", AskFailure.describe failure.reason)
 
 /// 読めない`JARVIS_AUTHD_SOCK`を持つ環境から、設定を読む。
@@ -85,8 +85,10 @@ let ``settings that cannot be read are reported as a failure of ask`` () : Task 
         let! outcome = runLoading loadBroken [ "ask"; "--prompt"; "hello" ]
 
         let error = failure outcome
-        Assert.Equal("credential_error", error.Type)
+        Assert.Equal("setting_error", error.Type)
         Assert.Contains("JARVIS_AUTHD_SOCK", error.Message, StringComparison.Ordinal)
+        // authdへは問い合わせていないので、サロゲートを受け取れなかったとは報告しない。
+        Assert.DoesNotContain("サロゲート", error.Message, StringComparison.Ordinal)
     }
 
 // 公式SDKは`ANTHROPIC_BASE_URL`で送り先を変えられる。
