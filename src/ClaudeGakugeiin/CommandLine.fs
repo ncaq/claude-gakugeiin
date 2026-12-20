@@ -10,7 +10,7 @@ open Singulink.IO
 /// この大きさの応答は時間が掛かるので、ストリーミングで受け取る。
 let private defaultMaxTokens: int64 = 64000L
 
-/// 応答が始まるのを待つ時間の既定。
+/// APIが何も返さない間、待つ時間の既定。
 let private defaultTimeout: TimeSpan = TimeSpan.FromMinutes 10.0
 
 /// Web検索とWeb取得のそれぞれを使える回数の上限の既定。
@@ -57,7 +57,10 @@ module Ask =
                     $"%s{CommaList.join effortLevel}のいずれか。"
                     + $"%s{effortNone}はモデルの既定に任せる。既定は%s{effortNone}。"
                 | Max_Tokens _ -> $"応答のトークン数の上限。既定は%d{defaultMaxTokens}。"
-                | Timeout _ -> $"応答が始まるのを待つ秒数。既定は%g{defaultTimeout.TotalSeconds}。"
+                | Timeout _ ->
+                    "APIが何も返さない間、待つ秒数。応答が始まるまでも、"
+                    + "ストリームの途中で次の内容が届くまでも、この秒数で打ち切る。"
+                    + $"既定は%g{defaultTimeout.TotalSeconds}。"
                 | Tools _ ->
                     $"有効にするサーバーツール。%s{CommaList.join ServerTool.choice}をカンマで区切る。"
                     + "noneは全て無効にする。既定は全て有効。"

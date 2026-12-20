@@ -186,6 +186,9 @@ let render (reply: Reply) : string =
     @ [ messageDelta reply; event "message_stop" """{"type":"message_stop"}""" ]
     |> String.concat ""
 
+/// コンテンツブロックを送った後に、何も送らなくなる応答の、それまでのイベントの並び。
+let renderStalled (reply: Reply) : string = opening reply |> String.concat ""
+
 /// コンテンツブロックを送った後に、APIが過負荷のエラーを伝えて終わる応答の、イベントの並び。
 let renderInterrupted (reply: Reply) : string =
     opening reply

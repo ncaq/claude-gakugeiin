@@ -106,6 +106,29 @@ let ``a response slower than the timeout is given up on`` () : Task =
         Assert.Equal("timeout", (failure outcome).Type)
     }
 
+// 応答が始まるまでの時間だけでなく、ストリームの途中で何も届かない時間も、同じ秒数で打ち切る。
+[<Fact(Timeout = 60000)>]
+let ``a stream that falls silent in the middle is given up on`` () : Task =
+    task {
+        use world = new World()
+        use stalled = new StalledClaudeApi.Server(MessageStream.renderStalled greeting)
+
+        let settings =
+            { world.Settings with
+                ApiBaseUrl = stalled.Url
+                AllowedHost = Set.singleton stalled.Url.Host }
+
+        // モデルを固定して、Models APIへは問い合わせずに、Messages APIだけを呼ばせる。
+        let! outcome =
+            runWith
+                settings
+                [ "ask"; "--prompt"; "hello"; "--model"; "claude-opus-5-5"; "--timeout"; "1" ]
+
+        let error = failure outcome
+        Assert.Equal("timeout", error.Type)
+        Assert.Contains("1秒", error.Message, StringComparison.Ordinal)
+    }
+
 [<Fact(Timeout = 60000)>]
 let ``a response within the timeout is accepted`` () : Task =
     task {

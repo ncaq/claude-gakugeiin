@@ -8,9 +8,11 @@
     <Compile Include="TestPath.fs" />
     <Compile Include="JsonContract.fs" />
     <Compile Include="MessageStream.fs" />
+    <Compile Include="RawHttp.fs" />
     <Compile Include="FakeAuthd.fs" />
     <Compile Include="FakeGithubCli.fs" />
     <Compile Include="FakeClaudeApi.fs" />
+    <Compile Include="StalledClaudeApi.fs" />
     <Compile Include="AskHarness.fs" />
     <Compile Include="FakeAuthdSpec.fs" />
     <Compile Include="FakeClaudeApiSpec.fs" />

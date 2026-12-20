@@ -25,7 +25,7 @@ type Reason =
     | DisallowedHost of host: string
     /// APIがリクエストを断った。応答のステータスが無い失敗では`status`が`None`になる。
     | ApiRejected of status: HttpStatusCode option * detail: string
-    /// 時間内に応答が始まらなかった。
+    /// 応答が始まるまでか、ストリームの途中で、APIが`limit`の間は何も返さなかった。
     | RequestTimedOut of limit: TimeSpan
     /// APIへ繋がらなかった。
     | ConnectionFailed of detail: string
@@ -77,7 +77,7 @@ let describe (reason: Reason) : string =
     | CredentialUnavailable detail -> $"authdからサロゲートを受け取れません: %s{detail}"
     | DisallowedHost host -> $"サロゲートを送ってよいホストではありません: %s{host}"
     | ApiRejected(_, detail) -> detail
-    | RequestTimedOut limit -> $"%g{limit.TotalSeconds}秒以内に応答が始まりませんでした。"
+    | RequestTimedOut limit -> $"APIが%g{limit.TotalSeconds}秒の間、何も返しませんでした。"
     | ConnectionFailed detail -> $"APIへ繋がりません: %s{detail}"
     | Unexpected detail -> $"想定していない失敗です: %s{detail}"
 
