@@ -27,6 +27,11 @@ JSONではなく使い方の説明を標準エラー出力へ出して、
 Museのランタイムのauthdから受け取るサロゲートを使います。
 Museのランタイムの外では動きません。
 
+既定ではGitHubのMCPサーバへ読み取り専用で接続するので、
+ログイン済みの[GitHub CLI](https://cli.github.com/)が要ります。
+`gh auth token`でトークンを取り出せない環境では、
+`--github-mcp none`を付けて接続を外してください。
+
 ## Development
 
 ### Setup
