@@ -100,18 +100,22 @@ type Outcome =
         Error: string
     }
 
-/// 設定とコマンドライン引数を渡して実行する。
-let runWith (settings: Settings.Settings) (argv: string list) : Task<Outcome> =
+/// 設定の読み方とコマンドライン引数を渡して実行する。
+let runLoading (loadSettings: unit -> Settings.Settings) (argv: string list) : Task<Outcome> =
     task {
         use output = new StringWriter()
         use error = new StringWriter()
-        let! exitCode = Program.run settings output error (Array.ofList argv)
+        let! exitCode = Program.run loadSettings output error (Array.ofList argv)
 
         return
             { ExitCode = exitCode
               Output = output.ToString()
               Error = error.ToString() }
     }
+
+/// 設定とコマンドライン引数を渡して実行する。
+let runWith (settings: Settings.Settings) (argv: string list) : Task<Outcome> =
+    runLoading (fun () -> settings) argv
 
 /// 偽の外部へ繋いで実行する。
 let run (world: World) (argv: string list) : Task<Outcome> = runWith world.Settings argv

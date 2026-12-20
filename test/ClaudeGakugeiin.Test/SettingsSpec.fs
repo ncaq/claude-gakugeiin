@@ -1,9 +1,11 @@
 module ClaudeGakugeiin.Test.SettingsSpec
 
 open System
+open System.Threading.Tasks
 open Singulink.IO
 open Xunit
 open ClaudeGakugeiin
+open ClaudeGakugeiin.Test.AskHarness
 open ClaudeGakugeiin.Test.TestPath
 
 /// 環境変数が1つも設定されていない環境。
@@ -61,6 +63,31 @@ let ``a JARVIS_AUTHD_SOCK that is not a file path is a credential failure`` (pat
 
     Assert.Equal("credential_error", AskFailure.kind failure.reason)
     Assert.Contains("JARVIS_AUTHD_SOCK", AskFailure.describe failure.reason)
+
+/// 読めない`JARVIS_AUTHD_SOCK`を持つ環境から、設定を読む。
+let private loadBroken () : Settings.Settings =
+    Settings.fromEnvironment (only "JARVIS_AUTHD_SOCK" "/run/hatch/auth/")
+
+[<Theory>]
+[<InlineData("--help")>]
+[<InlineData("ask --help")>]
+let ``help is printed even when the settings cannot be read`` (commandLine: string) : Task =
+    task {
+        let! outcome = runLoading loadBroken (List.ofArray (commandLine.Split ' '))
+
+        Assert.Equal(0, outcome.ExitCode)
+        Assert.Equal("", outcome.Error)
+    }
+
+[<Fact>]
+let ``settings that cannot be read are reported as a failure of ask`` () : Task =
+    task {
+        let! outcome = runLoading loadBroken [ "ask"; "--prompt"; "hello" ]
+
+        let error = failure outcome
+        Assert.Equal("credential_error", error.Type)
+        Assert.Contains("JARVIS_AUTHD_SOCK", error.Message, StringComparison.Ordinal)
+    }
 
 // 公式SDKは`ANTHROPIC_BASE_URL`で送り先を変えられる。
 // 環境変数だけでサロゲートを別のホストへ送らせることができないように、送り先は固定する。
