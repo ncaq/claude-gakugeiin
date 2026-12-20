@@ -120,12 +120,17 @@ let private tryParseEffort (specifier: string) : Result<Effort option, string> =
         | Some level -> Ok(Some level)
         | None -> Error specifier
 
+/// 1以上の数だけを受け付ける。
+/// 0以下の数はAPIが断るので、外へ問い合わせる前に使い方の誤りにする。
+let inline private positive (number: ^Number) : ^Number =
+    if number <= LanguagePrimitives.GenericZero then
+        raise (ArgumentException "1以上の数を渡してください。")
+
+    number
+
 /// 待つ秒数を読む。0以下の秒数では1度も待てないので、使い方の誤りにする。
 let private parseTimeout (seconds: int) : TimeSpan =
-    if seconds <= 0 then
-        raise (ArgumentException "1以上の秒数を渡してください。")
-
-    TimeSpan.FromSeconds(float seconds)
+    TimeSpan.FromSeconds(float (positive seconds))
 
 /// プロンプトの渡し方を読む。`--prompt`と`--prompt-file`のどちらか一方だけを受け付ける。
 let private promptSource (args: ParseResults<Ask.Args>) : PromptSource =
@@ -163,10 +168,14 @@ let askOption (args: ParseResults<Ask.Args>) : AskOption =
       Effort =
         args.TryPostProcessResult(Ask.Effort, tryParseEffort >> orInvalid effortChoice)
         |> Option.flatten
-      MaxTokens = args.GetResult(Ask.Max_Tokens, defaultValue = defaultMaxTokens)
+      MaxTokens =
+        args.TryPostProcessResult(Ask.Max_Tokens, positive)
+        |> Option.defaultValue defaultMaxTokens
       Timeout =
         args.TryPostProcessResult(Ask.Timeout, parseTimeout)
         |> Option.defaultValue defaultTimeout
       Tools = args.GetResult(Ask.Tools, defaultValue = CommaList.join ServerTool.choice)
-      ToolMaxUses = args.GetResult(Ask.Tool_Max_Uses, defaultValue = defaultToolMaxUses)
+      ToolMaxUses =
+        args.TryPostProcessResult(Ask.Tool_Max_Uses, positive)
+        |> Option.defaultValue defaultToolMaxUses
       GithubScope = githubScope args }
