@@ -96,6 +96,13 @@ let ``the help of ask names every effort the SDK knows`` () : Task =
 [<InlineData("ask --prompt hello --max-tokens many")>]
 [<InlineData("ask --prompt hello --timeout soon")>]
 [<InlineData("ask --prompt hello --tool-max-uses few")>]
+// 0以下の数は、外へ問い合わせた後でAPIに断られる前に、使い方の誤りにする。
+[<InlineData("ask --prompt hello --max-tokens 0")>]
+[<InlineData("ask --prompt hello --max-tokens -1")>]
+[<InlineData("ask --prompt hello --timeout 0")>]
+[<InlineData("ask --prompt hello --timeout -1")>]
+[<InlineData("ask --prompt hello --tool-max-uses 0")>]
+[<InlineData("ask --prompt hello --tool-max-uses -1")>]
 [<InlineData("ask --prompt hello --effort extreme")>]
 [<InlineData("ask --prompt hello --github-mcp everything")>]
 [<InlineData("ask --prompt hello --prompt again")>]
