@@ -232,7 +232,7 @@
                       runHook postCheck
                     '';
                     postPatch = (old.postPatch or "") + ''
-                      printf '\nlet violation (s: string) = s.EndsWith "x"\n' >>src/ClaudeGakugeiin/Lib.fs
+                      printf '\nlet violation (s: string) = s.EndsWith "x"\n' >>src/ClaudeGakugeiin/Paths.fs
                     '';
                   })
                 );
