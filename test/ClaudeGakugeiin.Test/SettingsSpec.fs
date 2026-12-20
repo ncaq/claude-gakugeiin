@@ -47,6 +47,21 @@ let ``a relative JARVIS_AUTHD_SOCK is resolved against the current directory`` (
         settings.AuthdSocket
     )
 
+// 読めない値で例外のまま落ちると、失敗がJSONで報告されずにスタックトレースになる。
+[<Theory>]
+[<InlineData("/run/hatch/auth/")>]
+[<InlineData("..")>]
+let ``a JARVIS_AUTHD_SOCK that is not a file path is a credential failure`` (path: string) =
+    let failure =
+        Assert.Throws<AskFailure.AskFailed>(
+            Action(fun () ->
+                Settings.fromEnvironment (only "JARVIS_AUTHD_SOCK" path)
+                |> ignore<Settings.Settings>)
+        )
+
+    Assert.Equal("credential_error", AskFailure.kind failure.reason)
+    Assert.Contains("JARVIS_AUTHD_SOCK", AskFailure.describe failure.reason)
+
 // 公式SDKは`ANTHROPIC_BASE_URL`で送り先を変えられる。
 // 環境変数だけでサロゲートを別のホストへ送らせることができないように、送り先は固定する。
 [<Fact>]
