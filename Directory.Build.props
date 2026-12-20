@@ -1,0 +1,53 @@
+<Project>
+  <!-- 全F#プロジェクトで共通の設定。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <!--
+    FSharp.CoreをSDKの暗黙参照ではなく全プロジェクトで明示的に同じ版へ固定する。
+
+    SDKの暗黙参照はSDKのパッチ版ごとに異なる版を束ねていて、
+    SDK同梱のlibrary-packs(束ねた版だけを置いたローカルフィード)から復元される。
+    nixpkgsのfetch-depsはローカルフィードから復元されたパッケージをdeps.jsonへ書かないため、
+    別のパッチ版のSDKを持つnixpkgsからこのflakeを使う側では、
+    サンドボックス内でFSharp.Coreを取得できず復元が失敗する。
+
+    library-packsを復元ソースから外して全プロジェクトで同じ版を明示的に参照すれば、
+    FSharp.Coreは常にnuget.orgから取得されてdeps.jsonへ残り、
+    ビルドがSDKのパッチ版に依存しなくなる。
+  -->
+  <PropertyGroup>
+    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
+    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FSharp.Core" Version="10.1.405" />
+  </ItemGroup>
+  <!--
+    F#アナライザー(リンター)を全F#プロジェクトへ一括導入する。
+    実行方法はREADMEのLintの節を参照。
+  -->
+  <ItemGroup>
+    <!-- AnalyzeFSharpProjectターゲットを提供するMSBuildアダプタ。 -->
+    <PackageReference Include="FSharp.Analyzers.Build" Version="0.5.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>build</IncludeAssets>
+    </PackageReference>
+    <!--
+      アナライザー本体のルール集。
+      GeneratePathPropertyでパッケージパスの$(Pkg...)変数を生成させて、
+      Directory.Build.targetsのanalyzers-pathフラグから参照する。
+    -->
+    <PackageReference Include="G-Research.FSharp.Analyzers" Version="0.28.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>analyzers</IncludeAssets>
+      <GeneratePathProperty>true</GeneratePathProperty>
+    </PackageReference>
+    <PackageReference Include="Ionide.Analyzers" Version="0.22.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>analyzers</IncludeAssets>
+      <GeneratePathProperty>true</GeneratePathProperty>
+    </PackageReference>
+  </ItemGroup>
+</Project>

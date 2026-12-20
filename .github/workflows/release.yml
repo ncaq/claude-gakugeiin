@@ -1,0 +1,91 @@
+name: release
+
+on:
+  # zizmor: ignore[dangerous-triggers] -- ジョブのifでこのリポジトリ自身へのpushによる実行に限定している
+  workflow_run:
+    workflows: [check]
+    types: [completed]
+    branches: [master, main]
+
+permissions: {}
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write # タグ作成のため
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    # `branches`はトリガー元の実行のheadブランチの名前でしか絞れず、
+    # forkの`master`や`main`という名前のブランチから出されたPRの実行にも一致します。
+    # そのままではマージされていないforkのコミットにリリースタグを付けてしまうので、
+    # このリポジトリ自身へのpushによる実行だけを対象にします。
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: "${{ github.event.workflow_run.head_sha }}"
+          persist-credentials: false
+          fetch-depth: 0 # タグの存在確認と作成に全履歴が必要
+      # workflow_runでpathsフィルタは使えないのでジョブ内でのチェックが必要になります。
+      - name: Check fsproj changed
+        id: changed
+        run: |
+          set -euo pipefail
+          # 最新のリリースタグを取得(なければ全履歴を対象)
+          LAST_TAG=$(git describe --tags --match 'v*' --abbrev=0 || git rev-list --max-parents=0 HEAD)
+          if git diff --name-only "$LAST_TAG" HEAD -- src/FSharpProject/FSharpProject.fsproj | grep -q .fsproj; then
+            echo "fsproj_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "fsproj_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Extract version
+        if: steps.changed.outputs.fsproj_changed == 'true'
+        id: version
+        run: |
+          set -euo pipefail
+          VERSION=$(grep --only-matching --perl-regexp '(?<=<Version>)[^<]+' src/FSharpProject/FSharpProject.fsproj | head -1)
+          if [ "$VERSION" = "0.0.0" ]; then
+            echo "Initial version, skipping release"
+          elif ! echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'; then
+            echo "Invalid semver format: $VERSION"
+            exit 1
+          else
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check if tag exists
+        id: check_tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$VERSION" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif git show-ref --verify --quiet "refs/tags/v$VERSION"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Create tag
+        if: steps.check_tag.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$VERSION" -m "Release v$VERSION"
+          git push origin "v$VERSION"
+      - name: Create GitHub Release
+        if: steps.check_tag.outputs.skip != 'true'
+        run: gh release create "v$VERSION" --generate-notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

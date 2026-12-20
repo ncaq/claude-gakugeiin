@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FSharpProject/FSharpProject.fsproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/FSharpProject.Test/FSharpProject.Test.fsproj" />
+  </Folder>
+</Solution>

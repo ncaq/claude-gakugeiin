@@ -1,0 +1,148 @@
+name: update-deps
+
+# RenovateはfsprojとDirectory.Build.propsのPackageReferenceだけを書き換えるため、
+# Nixのビルドが読むdeps.jsonが古いまま残り必須チェックのnix-fast-buildが落ちます。
+# F#アナライザーのCLIツールのhashを持つfsharp-analyzers.jsonも同様です。
+# Mendのホスト版RenovateはpostUpgradeTasksを実行できないので、
+# 代わりにRenovateのブランチへこれらの再生成をコミットして追従させます。
+#
+# コミットにはGitHub Appのトークンを使います。
+# リポジトリ変数`UPDATE_DEPS_APP_CLIENT_ID`と、
+# シークレット`UPDATE_DEPS_APP_PRIVATE_KEY`を設定してください。
+# 設定していない場合は再生成の結果を確認するだけでコミットはしません。
+#
+# NuGetと関係のない更新でも起動しますが、
+# 再生成したファイルに差分が無ければ何もせず終わるので対象を絞っていません。
+# Renovateがrebaseで強制pushすると、
+# GitHubが見る差分にはこのワークフローが足したコミットの巻き戻ししか現れないため、
+# PackageReferenceを持つファイルで絞ると、
+# 再生成したファイルが古いまま復旧しない経路ができてしまいます。
+on:
+  push:
+    branches: [renovate/**]
+  # Renovateの更新を待たずに動作を確かめられるようにします。
+  # 選んだブランチへそのままコミットするので、
+  # 試す時は`renovate/`で始まる使い捨てのブランチを使ってください。
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# 再生成とコミットはジョブを分けています。
+# 再生成はNixのサンドボックスの外でRenovateの上げたばかりのNuGetパッケージをrestoreし、
+# パッケージに同梱された.propsや.targetsをMSBuildが評価します。
+# 同じジョブの後のステップは、そこで残されたプロセスや書き換えられたPATHの影響を受けるため、
+# 書き込みの権限を持つトークンとその元になる秘密鍵は、別のランナーで動くジョブだけに渡します。
+# 再生成した内容はartifactではなくジョブの出力で受け渡します。
+# 対象のファイルは小さく、ジョブの出力の上限に十分収まるためです。
+jobs:
+  regenerate:
+    name: regenerate
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read # リポジトリコンテンツの読み取り
+      id-token: write # niks3 OIDC認証
+    timeout-minutes: 15
+    outputs:
+      additions: ${{ steps.diff.outputs.additions }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ncaq/nix-composite-action@a1ae154968e9b2bbbefa6f0aabaa00b264ffcf04 # v4.3.1
+      - run: nix run '.#update-deps'
+      - name: Collect regenerated files
+        id: diff
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git diff --name-only -- deps.json fsharp-analyzers.json)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo '再生成したファイルに変更はありません。'
+            exit 0
+          fi
+          additions=$(
+            for file in "${files[@]}"; do
+              jq --null-input --arg path "$file" --arg contents "$(base64 --wrap 0 "$file")" \
+                '{ path: $path, contents: $contents }'
+            done | jq --slurp --compact-output .
+          )
+          echo "additions=$additions" >> "$GITHUB_OUTPUT"
+
+  commit:
+    name: commit
+    needs: regenerate
+    # GITHUB_TOKENが作ったコミットはワークフローを起動しない仕様のため、
+    # 必須チェックのnix-fast-buildが最新のコミットで走らないまま止まります。
+    # GitHub Appのトークンにはこの制限がありません。
+    if: needs.regenerate.outputs.additions != '' && vars.UPDATE_DEPS_APP_CLIENT_ID != ''
+    runs-on: ubuntu-26.04
+    permissions: {}
+    timeout-minutes: 5
+    # このジョブはリポジトリをcheckoutせず、リポジトリやパッケージのコードを一切実行しません。
+    steps:
+      # 再生成のジョブが侵害されていても、
+      # 決まったファイルを正しいJSONで書き換える以上のことはさせないように検証します。
+      - name: Validate regenerated files
+        env:
+          ADDITIONS: ${{ needs.regenerate.outputs.additions }}
+        run: |
+          set -euo pipefail
+          jq --exit-status \
+            'type == "array" and length > 0 and all(.[]; (.path | type == "string") and (.contents | type == "string"))' \
+            <<<"$ADDITIONS" >/dev/null
+          # 中身もファイルごとに決まった形であることを確かめ、
+          # `url`のようなキーを足して取得元を差し替える書き換えを通さないようにします。
+          hash='(type == "string" and startswith("sha256-"))'
+          jq --compact-output '.[]' <<<"$ADDITIONS" | while read -r entry; do
+            path=$(jq --raw-output .path <<<"$entry")
+            case "$path" in
+              deps.json)
+                schema="type == \"array\" and all(.[]; type == \"object\" and keys == [\"hash\", \"pname\", \"version\"] and (.pname | type == \"string\") and (.version | type == \"string\") and (.hash | $hash))"
+                ;;
+              fsharp-analyzers.json)
+                schema="type == \"object\" and keys == [\"hash\", \"version\"] and (.version | type == \"string\") and (.hash | $hash)"
+                ;;
+              *)
+                echo "想定していないファイルです: $path" >&2
+                exit 1
+                ;;
+            esac
+            jq --raw-output .contents <<<"$entry" | base64 --decode | jq --exit-status "$schema" >/dev/null
+          done
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app-token
+        with:
+          client-id: ${{ vars.UPDATE_DEPS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.UPDATE_DEPS_APP_PRIVATE_KEY }}
+          permission-contents: write # 再生成したファイルのコミット
+      - name: Commit regenerated files
+        env:
+          ADDITIONS: ${{ needs.regenerate.outputs.additions }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          # Gitでコミットせず`createCommitOnBranch`で作るのは、
+          # GitHubがサーバ側で署名してVerifiedになるからです。
+          # contents APIと違い複数のファイルを1つのコミットへまとめられます。
+          # `expectedHeadOid`により、
+          # 再生成の間にブランチが進んでいた時は古い内容で上書きせず失敗します。
+          jq --null-input \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg branch "$GITHUB_REF_NAME" \
+            --arg head "$GITHUB_SHA" \
+            --argjson additions "$ADDITIONS" \
+            '{
+              query: "mutation ($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: {
+                input: {
+                  branch: { repositoryNameWithOwner: $repository, branchName: $branch },
+                  expectedHeadOid: $head,
+                  message: { headline: "build(deps): NuGet依存の固定を再生成" },
+                  fileChanges: { additions: $additions }
+                }
+              }
+            }' |
+            gh api graphql --input - --silent
