@@ -28,14 +28,16 @@ let private defaultAuthdSocket: string = "/run/hatch/auth/authd.sock"
 let private authdSocketVariable: string = "JARVIS_AUTHD_SOCK"
 
 /// authdのソケットのパスを読む。
-/// 読めない値を例外のまま落とすと、失敗がJSONで報告されないので、資格情報の失敗として送出する。
+/// 読めない値を例外のまま落とすと、失敗がJSONで報告されないので、設定の失敗として送出する。
 let private resolveSocket (path: string) : IAbsoluteFilePath =
     try
         Paths.resolveFile path
     with :? ArgumentException as error ->
         AskFailure.fail (
-            AskFailure.CredentialUnavailable
-                $"%s{authdSocketVariable}の値を、ソケットのファイルのパスとして読めません: %s{error.Message}"
+            AskFailure.InvalidSetting(
+                authdSocketVariable,
+                $"ソケットのファイルのパスではありません: %s{error.Message}"
+            )
         )
 
 /// 既定の設定。環境変数を読むのはここだけにする。

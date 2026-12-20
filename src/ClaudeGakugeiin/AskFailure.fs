@@ -17,6 +17,8 @@ type Reason =
     | NoActiveModel of line: ModelLine
     /// `--tools`に未知の名前があった。
     | UnknownTool of name: string
+    /// 環境変数の値を、設定として読めなかった。
+    | InvalidSetting of variable: string * detail: string
     /// GitHubのトークンを取り出せなかった。
     | GithubTokenUnavailable of detail: string
     /// authdからサロゲートを受け取れなかった。
@@ -53,6 +55,7 @@ let kind (reason: Reason) : string =
     | UnknownModel _ -> "unknown_model"
     | NoActiveModel _ -> "no_active_model"
     | UnknownTool _ -> "unknown_tool"
+    | InvalidSetting _ -> "setting_error"
     | GithubTokenUnavailable _ -> "github_token_unavailable"
     | CredentialUnavailable _ -> "credential_error"
     | DisallowedHost _ -> "disallowed_host"
@@ -73,6 +76,7 @@ let describe (reason: Reason) : string =
     | UnknownTool name ->
         let tools = CommaList.join ServerTool.choice
         $"未知のサーバーツールです: %s{name}。%s{tools}から選んでください。"
+    | InvalidSetting(variable, detail) -> $"環境変数%s{variable}の値を読めません: %s{detail}"
     | GithubTokenUnavailable detail -> $"GitHubのトークンを取り出せません: %s{detail}"
     | CredentialUnavailable detail -> $"authdからサロゲートを受け取れません: %s{detail}"
     | DisallowedHost host -> $"サロゲートを送ってよいホストではありません: %s{host}"
@@ -90,6 +94,7 @@ let status (reason: Reason) : HttpStatusCode option =
     | UnknownModel _
     | NoActiveModel _
     | UnknownTool _
+    | InvalidSetting _
     | GithubTokenUnavailable _
     | CredentialUnavailable _
     | DisallowedHost _
