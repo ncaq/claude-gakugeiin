@@ -5,9 +5,19 @@
     "hash": "sha256-2hUiIlaBs2/cyGmMWtsz2+TrCyl3ZCjOrh1L3DeSFDw="
   },
   {
+    "pname": "AnyOf",
+    "version": "0.5.0.1",
+    "hash": "sha256-TehP7qp6WWOMOGEEDEj91E7lE1NKy+EBns/R3/+xx6E="
+  },
+  {
     "pname": "Argu",
     "version": "6.2.5",
     "hash": "sha256-5HcZcvco4e8+hgLhzlxk7ZmFVLtZL9LVr7LbmXsLmNU="
+  },
+  {
+    "pname": "Fare",
+    "version": "2.2.1",
+    "hash": "sha256-k+RPTDQYgDQHu98V5GPqWhttrk8gjqCnG6SxjocAHfY="
   },
   {
     "pname": "FSharp.Analyzers.Build",
@@ -30,14 +40,344 @@
     "hash": "sha256-iqfaXmMb2/u08HG2QWgCdTrPC56VQERlFR9TVLyCFao="
   },
   {
+    "pname": "Handlebars.Net",
+    "version": "2.1.6",
+    "hash": "sha256-NHYBsscfLmPXH9uU2dKM+NWGmVuWXtXx94D8FuvLgkA="
+  },
+  {
+    "pname": "Handlebars.Net.Helpers",
+    "version": "2.5.5",
+    "hash": "sha256-AklvbwlXxEjv52FZ7blIYr+ZczgXvpSBAo/LMsoL2YU="
+  },
+  {
+    "pname": "Handlebars.Net.Helpers.Core",
+    "version": "2.5.5",
+    "hash": "sha256-PShMXAMcSgHzedI7oeFuWcUxylVxG6qItCOjqw9V9Ss="
+  },
+  {
+    "pname": "Handlebars.Net.Helpers.Humanizer",
+    "version": "2.5.5",
+    "hash": "sha256-lhjTU+gktSj7dY8l+y7RwlAhRa8slYdoE9Jrp+BXHYo="
+  },
+  {
+    "pname": "Handlebars.Net.Helpers.Json",
+    "version": "2.5.5",
+    "hash": "sha256-aSJYtfZsmc/bGWFebpWcH9qyEzSc2RcrgnidCvwN08c="
+  },
+  {
+    "pname": "Handlebars.Net.Helpers.Random",
+    "version": "2.5.5",
+    "hash": "sha256-lvhEbk5rfNIXiut69NCi3AyBcv8b4U7/g8PE/xzfvMc="
+  },
+  {
+    "pname": "Handlebars.Net.Helpers.Xeger",
+    "version": "2.5.5",
+    "hash": "sha256-yV4SxoBU4/8aljSEJGku8E6FGLS53uQ9sC0c00u5Sqs="
+  },
+  {
+    "pname": "Handlebars.Net.Helpers.XPath",
+    "version": "2.5.5",
+    "hash": "sha256-TZnxlv9Ti9Ujnn4CM3fOHYqoUIY+wmp/e4LvbKPs4VM="
+  },
+  {
+    "pname": "Handlebars.Net.Helpers.Xslt",
+    "version": "2.5.5",
+    "hash": "sha256-yNwo2oYdlalr3CAKm3WfppeZIgBGIyemroN1VHiJCrg="
+  },
+  {
+    "pname": "Humanizer",
+    "version": "2.14.1",
+    "hash": "sha256-1wGwf5KAmDeiH0Dz8KcTdZw+UMkiNsjKOIOt/VJnnqE="
+  },
+  {
+    "pname": "Humanizer.Core",
+    "version": "2.14.1",
+    "hash": "sha256-EXvojddPu+9JKgOG9NSQgUTfWq1RpOYw7adxDPKDJ6o="
+  },
+  {
+    "pname": "Humanizer.Core.af",
+    "version": "2.14.1",
+    "hash": "sha256-8CCgI7OweSa53cZWZBXQ8a7VVt/NPP16zHVBZvzU9KQ="
+  },
+  {
+    "pname": "Humanizer.Core.ar",
+    "version": "2.14.1",
+    "hash": "sha256-JRoP+brQgYBZI8OccH/jaM1Z482ZWBiqU2XL3KsIPw8="
+  },
+  {
+    "pname": "Humanizer.Core.az",
+    "version": "2.14.1",
+    "hash": "sha256-ubwkbes9zrrisuXTcT4ZgOAiFsUieC6OLd4pgzxsE40="
+  },
+  {
+    "pname": "Humanizer.Core.bg",
+    "version": "2.14.1",
+    "hash": "sha256-Xv6DP1xxxGVUfP44TZasWpxgQ/DkriljvmIMtHf+nGk="
+  },
+  {
+    "pname": "Humanizer.Core.bn-BD",
+    "version": "2.14.1",
+    "hash": "sha256-6JpReIc3fkExvJIXzk6fUw56wJ78aTEg1dWQ6o+dQow="
+  },
+  {
+    "pname": "Humanizer.Core.cs",
+    "version": "2.14.1",
+    "hash": "sha256-MGL86KxSbz0PkDo9+NRj6h1fDjPZXlxAtYNf0Zreg/4="
+  },
+  {
+    "pname": "Humanizer.Core.da",
+    "version": "2.14.1",
+    "hash": "sha256-Gpw8kJbgz0KQS2mGY5tmrHqpgUO4abD7dSKIy//ONYM="
+  },
+  {
+    "pname": "Humanizer.Core.de",
+    "version": "2.14.1",
+    "hash": "sha256-Eswv8aEQoxI9MZr2CvWtBUn5X9JRZTWQjRzHJkGj80g="
+  },
+  {
+    "pname": "Humanizer.Core.el",
+    "version": "2.14.1",
+    "hash": "sha256-wCK2Uy/AV6FxPUSUM0NMbV14pAP+ss25AaVAHMQIeJA="
+  },
+  {
+    "pname": "Humanizer.Core.es",
+    "version": "2.14.1",
+    "hash": "sha256-iEHiQXKwg0ABDxh//HSrzwaVOlilQBFI96+GYzzTMwQ="
+  },
+  {
+    "pname": "Humanizer.Core.fa",
+    "version": "2.14.1",
+    "hash": "sha256-2Js7k3nvwJvxAjq3yoLn7PUY2S8+vXfgESwU4SbvjaA="
+  },
+  {
+    "pname": "Humanizer.Core.fi-FI",
+    "version": "2.14.1",
+    "hash": "sha256-jOWo43r3dhiBsV9cCoDfqK/YqWj5LejZsnfkG6mlkpA="
+  },
+  {
+    "pname": "Humanizer.Core.fr",
+    "version": "2.14.1",
+    "hash": "sha256-WCbA+f4B3g/ml7KrkHkzpU2Fj38HtWc/ujoVY5F3lk4="
+  },
+  {
+    "pname": "Humanizer.Core.fr-BE",
+    "version": "2.14.1",
+    "hash": "sha256-GydVmoEy+lwEQ1nM39QXSRhYNchqM47p7qhUEimN4Cw="
+  },
+  {
+    "pname": "Humanizer.Core.he",
+    "version": "2.14.1",
+    "hash": "sha256-MMf3qjJ+yzxjMxOR7wMWf+eErxWLqpsdWKFhjNCOsyM="
+  },
+  {
+    "pname": "Humanizer.Core.hr",
+    "version": "2.14.1",
+    "hash": "sha256-kBv2I9ns6L6D4XfXfyZS1VM6+YwF4yUkCmCA5zqvsok="
+  },
+  {
+    "pname": "Humanizer.Core.hu",
+    "version": "2.14.1",
+    "hash": "sha256-vRje+kxqOsl1JCXAE0yDKvauUumzuEhNcnhNsdIdgVM="
+  },
+  {
+    "pname": "Humanizer.Core.hy",
+    "version": "2.14.1",
+    "hash": "sha256-UL7PsK4msT5c96lk70/bVAxN63B71l8VOFtvuJQH9a0="
+  },
+  {
+    "pname": "Humanizer.Core.id",
+    "version": "2.14.1",
+    "hash": "sha256-nIl64gCuZh4D527qI2hfQRvzt1mTJUCDGMIZwpS3C/A="
+  },
+  {
+    "pname": "Humanizer.Core.is",
+    "version": "2.14.1",
+    "hash": "sha256-38vUQ1aVtlhK15kP9ZlDO0Nl0DcOA5iHx6F2SPN1gYM="
+  },
+  {
+    "pname": "Humanizer.Core.it",
+    "version": "2.14.1",
+    "hash": "sha256-4ne0VRNi9OAj3bGCQgCy1BNYKMizoHykJ/lchmCsWdc="
+  },
+  {
+    "pname": "Humanizer.Core.ja",
+    "version": "2.14.1",
+    "hash": "sha256-oAilMM8J6LumV6qv3gSIBNTm7u2L4vV38cQXtME3PhM="
+  },
+  {
+    "pname": "Humanizer.Core.ko-KR",
+    "version": "2.14.1",
+    "hash": "sha256-b70HQl2IWVPATtaYGDyJ+Z6ioPtrM53vXzfTCHYgxpQ="
+  },
+  {
+    "pname": "Humanizer.Core.ku",
+    "version": "2.14.1",
+    "hash": "sha256-8LiEH7MaapMtkHFMj7Y3pG+g0QYuIa5gD3VR9nYQn+k="
+  },
+  {
+    "pname": "Humanizer.Core.lv",
+    "version": "2.14.1",
+    "hash": "sha256-zyCsE5cD++u5shNIqCQUd+66FkUWOl+NfFrs2JduCaQ="
+  },
+  {
+    "pname": "Humanizer.Core.ms-MY",
+    "version": "2.14.1",
+    "hash": "sha256-pSdZLUi9oWo78nBh2DJunPhDR7THdZSZP0msCVbPsrY="
+  },
+  {
+    "pname": "Humanizer.Core.mt",
+    "version": "2.14.1",
+    "hash": "sha256-mkX2reEvNpx9w6gtZw+6bkrnj3Di1qgVDMr9q0IeKCw="
+  },
+  {
+    "pname": "Humanizer.Core.nb",
+    "version": "2.14.1",
+    "hash": "sha256-QvYJHqjO/SrelWYgtm8Sc7axs7J8wbJE+GbTgVw5LYs="
+  },
+  {
+    "pname": "Humanizer.Core.nb-NO",
+    "version": "2.14.1",
+    "hash": "sha256-YW8y2XkmHjwqf2fztNB3rsn3+CgslF1TclITwp0fA9g="
+  },
+  {
+    "pname": "Humanizer.Core.nl",
+    "version": "2.14.1",
+    "hash": "sha256-bQM7aXNQMBY+65NfMVQz/xYz9Ad2JC+ryXoB4lcYgmA="
+  },
+  {
+    "pname": "Humanizer.Core.pl",
+    "version": "2.14.1",
+    "hash": "sha256-IrPxHI4uQvBeMM9/8PaNueKwVkbN+1zFQlNWRjNfXEA="
+  },
+  {
+    "pname": "Humanizer.Core.pt",
+    "version": "2.14.1",
+    "hash": "sha256-XrlC15HNJFmDwLpHIUHb3Bec9A79msQCRB9Dvz8w4l0="
+  },
+  {
+    "pname": "Humanizer.Core.ro",
+    "version": "2.14.1",
+    "hash": "sha256-llXtfq4Tr5V2Q4dVD7J0IKITtpiWrFs50DAtJhcSuRI="
+  },
+  {
+    "pname": "Humanizer.Core.ru",
+    "version": "2.14.1",
+    "hash": "sha256-lD0dB3mkbFfGExwVWZk6fv24MyQQ8Cdv5OrleuZeChg="
+  },
+  {
+    "pname": "Humanizer.Core.sk",
+    "version": "2.14.1",
+    "hash": "sha256-EmyE+wssZwY6tAuEiFXGn5/yzVMZe7QEuTjOcByOXaA="
+  },
+  {
+    "pname": "Humanizer.Core.sl",
+    "version": "2.14.1",
+    "hash": "sha256-sWWxh7KZ8Y3Ps6GbBOHbU2GMsNZfkM+BOnUChf3fz4s="
+  },
+  {
+    "pname": "Humanizer.Core.sr",
+    "version": "2.14.1",
+    "hash": "sha256-/bA3LULRFn5WYmCscr5R5vaFRjeHC0xjNiF7PXEJ8r0="
+  },
+  {
+    "pname": "Humanizer.Core.sr-Latn",
+    "version": "2.14.1",
+    "hash": "sha256-43+o6oj0UNRJKiFoh57MGPSzlsWAq0eRtzlCrewDmVM="
+  },
+  {
+    "pname": "Humanizer.Core.sv",
+    "version": "2.14.1",
+    "hash": "sha256-9lXrHveKDs1y/W3Qxd+MVcohhKEU7zNPx21GBVPp/rA="
+  },
+  {
+    "pname": "Humanizer.Core.th-TH",
+    "version": "2.14.1",
+    "hash": "sha256-ldCsXINSvL2xom0SCtVQy+qX1IN5//EUoyIOwXiJ3k8="
+  },
+  {
+    "pname": "Humanizer.Core.tr",
+    "version": "2.14.1",
+    "hash": "sha256-VZnO1vMXiR7egKEKJ6lBsj7eNgxhFzakFWsYYRW4u2U="
+  },
+  {
+    "pname": "Humanizer.Core.uk",
+    "version": "2.14.1",
+    "hash": "sha256-rdvleUrKbj3c06A0O2MkgAZLtXLro9SPB1YqAGE1Vyg="
+  },
+  {
+    "pname": "Humanizer.Core.uz-Cyrl-UZ",
+    "version": "2.14.1",
+    "hash": "sha256-Qso1Iz9MTLs63x4F00kK31TZAN4AoFaFsuVzM+1z38k="
+  },
+  {
+    "pname": "Humanizer.Core.uz-Latn-UZ",
+    "version": "2.14.1",
+    "hash": "sha256-sVnkZTuEaHfMJIAZmSCqsspnKkYxK9eVBQZnAAqHNW4="
+  },
+  {
+    "pname": "Humanizer.Core.vi",
+    "version": "2.14.1",
+    "hash": "sha256-5wDt72+HdNN3mt/iJkxV9LaH13Jc1qr1vB4Lz8ahIPs="
+  },
+  {
+    "pname": "Humanizer.Core.zh-CN",
+    "version": "2.14.1",
+    "hash": "sha256-Z3qfFWyovcVT4Hqy51lgW2xGwyfI//Yfv90E0Liy1sw="
+  },
+  {
+    "pname": "Humanizer.Core.zh-Hans",
+    "version": "2.14.1",
+    "hash": "sha256-BTGkMEkQYJKRp858EU7hwNOdsHRT+w6vAMa6H8JIyX4="
+  },
+  {
+    "pname": "Humanizer.Core.zh-Hant",
+    "version": "2.14.1",
+    "hash": "sha256-N3D1z5aoGwAZ6+ZxrWMtXgacvQcgDG+aLrQQI9uysmM="
+  },
+  {
     "pname": "Ionide.Analyzers",
     "version": "0.22.0",
     "hash": "sha256-VjPFR2BiF44h8SBI6jmS9ZaMbcNRvfSVQ+hvue/mBmQ="
   },
   {
+    "pname": "JmesPath.Net",
+    "version": "1.1.0",
+    "hash": "sha256-nxc/R37Bv81nhjvXHZcYVr6Hqoy3EEScRQUc1eqWwMc="
+  },
+  {
+    "pname": "JmesPath.Net.Parser",
+    "version": "1.1.0",
+    "hash": "sha256-7O6nT7TMuVYQYvu8CJc9ge1hgyXxFLkGXKRk1fEZncs="
+  },
+  {
+    "pname": "JsonConverter.Abstractions",
+    "version": "0.14.0",
+    "hash": "sha256-iWYs0BghdK0NefMXZUgNtbLQ2vS77xq/AqvAWItbfmI="
+  },
+  {
+    "pname": "JsonConverter.Newtonsoft.Json",
+    "version": "0.14.0",
+    "hash": "sha256-wJstNhGO7OPAj//ZAuXe7XDR4sHd7CXlkl2XJBJV9FQ="
+  },
+  {
+    "pname": "JsonConverter.System.Text.Json",
+    "version": "0.14.0",
+    "hash": "sha256-1dqi2Upby0biYGCxPnL/CtqtUcl5y6PIHgxdAszgj40="
+  },
+  {
     "pname": "Microsoft.Bcl.AsyncInterfaces",
     "version": "6.0.0",
     "hash": "sha256-49+H/iFwp+AfCICvWcqo9us4CzxApPKC37Q5Eqrw+JU="
+  },
+  {
+    "pname": "Microsoft.Bcl.Cryptography",
+    "version": "10.0.16",
+    "hash": "sha256-lAKHXw65+4xKMUsz9p5ARt1HH7FjpoaaWUjl+awR2Xs="
+  },
+  {
+    "pname": "Microsoft.Bcl.Cryptography",
+    "version": "10.0.2",
+    "hash": "sha256-+OYtcWsd1qZcEXadYeA4t6+pyADg1APQCxpKUtP002M="
   },
   {
     "pname": "Microsoft.CodeCoverage",
@@ -48,6 +388,46 @@
     "pname": "Microsoft.Extensions.AI.Abstractions",
     "version": "10.5.1",
     "hash": "sha256-nH0n9q7dkYuj9UE72UhWyNbYC3sqBMeOS5stRBjnd8Y="
+  },
+  {
+    "pname": "Microsoft.Extensions.DependencyInjection.Abstractions",
+    "version": "8.0.0",
+    "hash": "sha256-75KzEGWjbRELczJpCiJub+ltNUMMbz5A/1KQU+5dgP8="
+  },
+  {
+    "pname": "Microsoft.Extensions.Logging.Abstractions",
+    "version": "8.0.0",
+    "hash": "sha256-Jmddjeg8U5S+iBTwRlVAVLeIHxc4yrrNgqVMOB7EjM4="
+  },
+  {
+    "pname": "Microsoft.IdentityModel.Abstractions",
+    "version": "8.25.0",
+    "hash": "sha256-N+0/hasUF6fGSfxsy4PsWSoU91RFBrON9CqMVwgiA64="
+  },
+  {
+    "pname": "Microsoft.IdentityModel.JsonWebTokens",
+    "version": "8.25.0",
+    "hash": "sha256-MOj90SXhZEYOTAdPzySYr7rcamwe5pWH+1iXXXPQ/WA="
+  },
+  {
+    "pname": "Microsoft.IdentityModel.Logging",
+    "version": "8.25.0",
+    "hash": "sha256-ZqX/gDP6Lk2ARDxV5LkgqGfQBXecQtqhod88bctTyc4="
+  },
+  {
+    "pname": "Microsoft.IdentityModel.Protocols",
+    "version": "8.25.0",
+    "hash": "sha256-R21EuY7e1bHysoVwpwXZ17/cLnorHNI2B8TlS66DlFU="
+  },
+  {
+    "pname": "Microsoft.IdentityModel.Protocols.OpenIdConnect",
+    "version": "8.25.0",
+    "hash": "sha256-mYOJ26hsUA+YlhtR+PLH5zY7cjgucLSKVedwR3H2W+Q="
+  },
+  {
+    "pname": "Microsoft.IdentityModel.Tokens",
+    "version": "8.25.0",
+    "hash": "sha256-PiyWX/ox4jpK/dx3rRJc0PQWn9g/53cMLQJQfGBesuI="
   },
   {
     "pname": "Microsoft.NET.Test.Sdk",
@@ -70,6 +450,76 @@
     "hash": "sha256-9kylPGfKZc58yFqNKa77stomcoNnMeERXozWJzDcUIA="
   },
   {
+    "pname": "Namotion.Reflection",
+    "version": "3.5.0",
+    "hash": "sha256-jNvNITZf2U+NQ60uMOLy7Y3Yobl0gjZl/1Xc9z6GvqI="
+  },
+  {
+    "pname": "Namotion.Reflection",
+    "version": "3.5.1",
+    "hash": "sha256-Mmdt8tYyTzuLNa6UVMfqZe+6g252THjxsSgFDAA1uAQ="
+  },
+  {
+    "pname": "Newtonsoft.Json",
+    "version": "13.0.3",
+    "hash": "sha256-hy/BieY4qxBWVVsDqqOPaLy1QobiIapkbrESm6v2PHc="
+  },
+  {
+    "pname": "Newtonsoft.Json",
+    "version": "13.0.4",
+    "hash": "sha256-8JCB1FdAW681qXP6DFDWvycu1oPyVoxaYgpJ2pUvZSk="
+  },
+  {
+    "pname": "NJsonSchema",
+    "version": "11.6.2",
+    "hash": "sha256-NMdIvmlsSWsbkEwTd910hw0ImcfD/ZIPHMKfCiDVKH4="
+  },
+  {
+    "pname": "NJsonSchema.Annotations",
+    "version": "11.6.2",
+    "hash": "sha256-OITq+FQp0otsjYyoDBgwlQs07UtqSEkSh9mPnkD+zj0="
+  },
+  {
+    "pname": "NJsonSchema.Extensions",
+    "version": "0.3.0",
+    "hash": "sha256-nh0lxFck3E0fn3b3MkfQ06pBEUYIwT6DONoKTccz/2I="
+  },
+  {
+    "pname": "NSwag.Core",
+    "version": "14.8.0",
+    "hash": "sha256-WLfA5ucDjddoDymss3PPW8DiboZYlVZsMykJHNRR+8Y="
+  },
+  {
+    "pname": "RamlToOpenApiConverter.SourceOnly",
+    "version": "0.50.0",
+    "hash": "sha256-hQu12qw79uY76p9zxwUCc5ZH4EQe01ovFARB7Ktw6Ow="
+  },
+  {
+    "pname": "RandomDataGenerator.Net",
+    "version": "1.0.19",
+    "hash": "sha256-k0LP55AJ+Tdxu9bkhMbKQXh5afJISErgi8Ry26AgsGw="
+  },
+  {
+    "pname": "RandomDataGenerator.Net",
+    "version": "1.0.19.1",
+    "hash": "sha256-r750niXvuXD8TPQlo8U9WbHIkVywKYxq74XBbVKFq1c="
+  },
+  {
+    "pname": "Scriban.Signed",
+    "version": "7.6.1",
+    "hash": "sha256-d9GFCGeuZvi1/zGjY8UZv/lwXTX4syYYEzs5AZi1T0I="
+  },
+  {
+    "pname": "SharpYaml",
+    "version": "2.1.5",
+    "hash": "sha256-0Z2MmrQ0T3gVKOLQdXRBm8ejEuqhfsWuqpJL1kDBR/k="
+  },
+  {
+    "pname": "SimMetrics.Net",
+    "version": "1.0.5",
+    "hash": "sha256-BWcs+b0XeQczr6zxf8pf4HxUy8c7VP201FaPUn0Fopk="
+  },
+  {
     "pname": "Singulink.Enums",
     "version": "3.0.0",
     "hash": "sha256-hZen5CAhPGA19bVsu4VYQfxC/2eMMHKlX6Ai5UR2lE0="
@@ -80,9 +530,24 @@
     "hash": "sha256-Z0eV6btddXXnUbCnQzunk69GNmsEU3/V10L/mjlnWDw="
   },
   {
+    "pname": "Stef.Validation",
+    "version": "0.1.1",
+    "hash": "sha256-VpCkqQ5VQ3ihkDq7tUxUzfv0fdn4gSCTuXIsKMMHVzE="
+  },
+  {
+    "pname": "Stef.Validation",
+    "version": "0.3.0",
+    "hash": "sha256-lHOuARCjkjphPy7dpT54X2bTKGjfBhOsCDydKZOyUw0="
+  },
+  {
     "pname": "System.Configuration.ConfigurationManager",
     "version": "4.4.0",
     "hash": "sha256-+8wGYllXnIxRzy9dLhZFB88GoPj8ivYXS0KUfcivT8I="
+  },
+  {
+    "pname": "System.IdentityModel.Tokens.Jwt",
+    "version": "8.25.0",
+    "hash": "sha256-1QjlNLZjA+2HuHKTSYBXbTS7QXo3jZBusMR6iVf9DzU="
   },
   {
     "pname": "System.Security.AccessControl",
@@ -93,6 +558,46 @@
     "pname": "System.Security.Cryptography.ProtectedData",
     "version": "4.4.0",
     "hash": "sha256-Ri53QmFX8I8UH0x4PikQ1ZA07ZSnBUXStd5rBfGWFOE="
+  },
+  {
+    "pname": "TinyMapper.Signed",
+    "version": "4.0.0",
+    "hash": "sha256-BUYKPorTVTbvf7O1mQ63HIFKr2JwEdMEPhn3NY8K11A="
+  },
+  {
+    "pname": "WireMock.Net.Abstractions",
+    "version": "2.37.0",
+    "hash": "sha256-jughi1L6/0PGw3vZdbds36e7r1/VGZ6X83CnhJYMXG8="
+  },
+  {
+    "pname": "WireMock.Net.Minimal",
+    "version": "2.37.0",
+    "hash": "sha256-R3mlE1LyMZApe3DxzCaoCekQqv4u4vpMzSYz281Koqg="
+  },
+  {
+    "pname": "WireMock.Net.OpenApiParser",
+    "version": "2.37.0",
+    "hash": "sha256-VZcpcwpA3M9En3xaqcOqg1I7TR4SMwxbLuWrb6OEeTQ="
+  },
+  {
+    "pname": "WireMock.Net.Shared",
+    "version": "2.37.0",
+    "hash": "sha256-bTwKazxoVVWJWAESEInLHHD6nL2r/hUC87TPs083Otw="
+  },
+  {
+    "pname": "WireMock.Org.Abstractions",
+    "version": "2.37.0",
+    "hash": "sha256-cKTr5MTBu0R5phxOjJCSj563iMRWoNK3KC/aaONHBbU="
+  },
+  {
+    "pname": "XPath2",
+    "version": "1.1.5",
+    "hash": "sha256-u94Ess1B7OSJ3n4qArUh5/qoIyHAu123XzEZMFn7awg="
+  },
+  {
+    "pname": "XPath2.Extensions",
+    "version": "1.1.5",
+    "hash": "sha256-9FXjWVol0zZbHm5FMbcNrQ2u06pE6JJ9vtzuonEOavg="
   },
   {
     "pname": "xunit.analyzers",

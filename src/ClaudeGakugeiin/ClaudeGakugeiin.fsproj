@@ -7,6 +7,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Lib.fs" />
+    <Compile Include="ModelSelection.fs" />
+    <Compile Include="ServerTool.fs" />
+    <Compile Include="Settings.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>

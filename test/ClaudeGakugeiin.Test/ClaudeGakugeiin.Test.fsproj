@@ -5,7 +5,31 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="TestPath.fs" />
+    <Compile Include="JsonContract.fs" />
+    <Compile Include="MessageStream.fs" />
+    <Compile Include="FakeAuthd.fs" />
+    <Compile Include="FakeGithubCli.fs" />
+    <Compile Include="FakeClaudeApi.fs" />
+    <Compile Include="AskHarness.fs" />
+    <Compile Include="FakeAuthdSpec.fs" />
+    <Compile Include="FakeClaudeApiSpec.fs" />
+    <Compile Include="FakeGithubCliSpec.fs" />
+    <Compile Include="MessageStreamSpec.fs" />
     <Compile Include="LibSpec.fs" />
+    <Compile Include="ModelSelectionSpec.fs" />
+    <Compile Include="ServerToolSpec.fs" />
+    <Compile Include="SettingsSpec.fs" />
+    <Compile Include="CommandLineSpec.fs" />
+    <Compile Include="AskRequestSpec.fs" />
+    <Compile Include="ModelResolutionSpec.fs" />
+    <Compile Include="ServerToolRequestSpec.fs" />
+    <Compile Include="GithubMcpSpec.fs" />
+    <Compile Include="PauseTurnSpec.fs" />
+    <Compile Include="AskOutputSpec.fs" />
+    <Compile Include="CredentialSpec.fs" />
+    <Compile Include="ApiErrorSpec.fs" />
+    <Compile Include="SecretSpec.fs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
@@ -16,6 +40,8 @@
       Microsoft.Testing.Platformを使わない`xunit.v3.mtp-off`を使い、
       xunit.runner.visualstudioを通すVSTestの経路に揃えます。
     -->
+    <!-- Claude APIの偽のサーバを立てて、公式SDKが送るリクエストを検査します。 -->
+    <PackageReference Include="WireMock.Net.Minimal" Version="2.37.0" />
     <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
