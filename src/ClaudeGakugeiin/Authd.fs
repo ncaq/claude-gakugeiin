@@ -47,18 +47,10 @@ let connect (socket: IAbsoluteFilePath) : HttpClient =
 
     new HttpClient(handler, Timeout = Timeout.InfiniteTimeSpan)
 
-/// 資格情報として使えなかった理由の説明。
-let private describeRefusal (refusal: Surrogate.Refusal) : string =
-    match refusal with
-    | Surrogate.Unreadable -> "応答を資格情報として読めません。"
-    | Surrogate.MissingEntry -> "応答にaccess_tokenの資格情報がありません。"
-    | Surrogate.NotSurrogate -> "応答の値がサロゲートの形ではありません。"
-    | Surrogate.UnsupportedPlacement -> "サロゲートの置き場所が、ヘッダとして付けられるものではありません。"
-
 /// サロゲートを受け取れなかったことを、理由を添えて送出する。
 /// 応答の中身や、中身を写しうる例外の説明は秘密かもしれないので、理由には入れない。
 let private refuse (detail: string) : 'Value =
-    raise (AskFailure.AskFailed(AskFailure.CredentialUnavailable detail))
+    AskFailure.fail (AskFailure.CredentialUnavailable detail)
 
 /// authdへサロゲートを求めて、リクエストへ付ける資格情報を受け取る。
 /// やり取りの全体を`timeout`で打ち切る。
@@ -91,7 +83,7 @@ let fetch
             else
                 match Surrogate.tryRead reply with
                 | Ok credential -> return credential
-                | Error refusal -> return refuse (describeRefusal refusal)
+                | Error refusal -> return refuse (Surrogate.describe refusal)
         with
         | :? OperationCanceledException when not cancellation.IsCancellationRequested ->
             return refuse $"authdが%g{timeout.TotalSeconds}秒以内に応えませんでした。"

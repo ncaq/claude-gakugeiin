@@ -28,12 +28,6 @@ let private position (text: string) (word: string) : int =
     Assert.True(index >= 0, $"%s{word}が見つかりません:\n%s{text}")
     index
 
-/// 外部と一切やり取りしなかったことを確かめる。
-let private assertUntouched (world: World) : unit =
-    Assert.Empty world.Api.Request
-    Assert.Empty world.Authd.Request
-    Assert.Equal(None, FakeGithubCli.receivedArgument world.GithubCli)
-
 [<Theory>]
 [<InlineData("--help")>]
 [<InlineData("-h")>]

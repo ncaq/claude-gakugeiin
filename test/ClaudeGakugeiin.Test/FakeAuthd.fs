@@ -136,23 +136,25 @@ let private tryParse (received: byte array) : Request option =
 
 /// 接続からリクエストを1つ読む。相手が途中で閉じたら`None`。
 let private receive (stream: Stream) : Task<Request option> =
-    task {
-        let received = ResizeArray<byte>()
-        let buffer = Array.zeroCreate<byte> 4096
-        let mutable parsed = None
-        let mutable closed = false
+    let buffer = Array.zeroCreate<byte> 4096
 
-        while Option.isNone parsed && not closed do
+    // 状態は、それまでに届いたバイト列。全体が届くか、相手が閉じるまで読み足す。
+    // リクエストは小さく、数回の読み取りで届くので、再帰は深くならない。
+    let rec readMore (received: byte array) : Task<Request option> =
+        task {
             let! count = stream.ReadAsync(buffer.AsMemory())
 
             if count = 0 then
-                closed <- true
+                return None
             else
-                received.AddRange(ArraySegment(buffer, 0, count))
-                parsed <- tryParse (received.ToArray())
+                let received = Array.append received buffer[.. count - 1]
 
-        return parsed
-    }
+                match tryParse received with
+                | Some request -> return Some request
+                | None -> return! readMore received
+        }
+
+    readMore [||]
 
 /// 偽のauthd。
 /// `reply`の先頭から順に、リクエストへ1つずつ返す。足りなくなったら最後の返事を繰り返す。

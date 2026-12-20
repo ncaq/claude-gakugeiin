@@ -12,14 +12,6 @@ open ClaudeGakugeiin.Test.JsonContract
 /// authdへ送るボディのうち、検査する欄。
 type SurrogateRequest = { Name: string }
 
-/// Web検索の途中で中断した応答。
-let private paused: MessageStream.Reply =
-    { greeting with
-        Block =
-            [ MessageStream.serverToolUse "srvtoolu_01" "web_search" """{"query":"weather"}"""
-              MessageStream.webSearchResult "srvtoolu_01" ]
-        StopReason = "pause_turn" }
-
 /// 資格情報の取得に失敗して、Claude APIへは何も送らなかったことを確かめる。
 let private assertRefused (world: World) (outcome: Outcome) : unit =
     Assert.Equal("credential_error", (failure outcome).Type)
@@ -121,8 +113,7 @@ let ``a fresh surrogate is fetched for every message request`` () : Task =
                 authdReply = [ FakeAuthd.bearer "hsurr:first"; FakeAuthd.bearer "hsurr:second" ]
             )
 
-        world.Api.StubMessage
-            [ Stream(MessageStream.render paused); Stream(MessageStream.render greeting) ]
+        world.Api.StubMessage [ stream paused; stream greeting ]
 
         let! outcome = askHello world [ "--model"; "claude-opus-5-5" ]
 

@@ -9,12 +9,6 @@ open Xunit
 open ClaudeGakugeiin.Test.AskHarness
 open ClaudeGakugeiin.Test.JsonContract
 
-/// 外部と一切やり取りしなかったことを確かめる。
-let private assertUntouched (world: World) : unit =
-    Assert.Empty world.Api.Request
-    Assert.Empty world.Authd.Request
-    Assert.Equal(None, FakeGithubCli.receivedArgument world.GithubCli)
-
 [<Fact>]
 let ``the prompt is sent as the only message of a single user turn`` () : Task =
     task {

@@ -4,7 +4,6 @@ module ClaudeGakugeiin.Ask
 open System
 open System.IO
 open System.Text
-open System.Threading
 open System.Threading.Tasks
 open Anthropic
 open Anthropic.Models.Beta.Messages
@@ -18,9 +17,6 @@ let private maxRound: int = 5
 /// 置き換えて送ると、質問が黙って変わってしまう。
 let private strictUtf8: Encoding = UTF8Encoding(false, true)
 
-/// `ask`の失敗を送出する。
-let private fail (reason: AskFailure.Reason) : 'Value = raise (AskFailure.AskFailed reason)
-
 /// プロンプトを読む。
 let private readPrompt (source: CommandLine.PromptSource) : Task<string> =
     task {
@@ -31,11 +27,9 @@ let private readPrompt (source: CommandLine.PromptSource) : Task<string> =
                 return! File.ReadAllTextAsync(path.PathExport, strictUtf8)
             with
             | :? DecoderFallbackException ->
-                return fail (AskFailure.PromptFileUnreadable(path, "UTF-8として読めません。"))
-            | :? IOException as error ->
-                return fail (AskFailure.PromptFileUnreadable(path, error.Message))
-            | :? UnauthorizedAccessException as error ->
-                return fail (AskFailure.PromptFileUnreadable(path, error.Message))
+                return AskFailure.fail (AskFailure.PromptFileUnreadable(path, "UTF-8として読めません。"))
+            | (:? IOException | :? UnauthorizedAccessException) as error ->
+                return AskFailure.fail (AskFailure.PromptFileUnreadable(path, error.Message))
     }
 
 /// 外へ問い合わせる前に確かめられることを、全て確かめる。
@@ -45,19 +39,35 @@ let private validate
     (prompt: string)
     : ServerTool.Tool list * ModelSelection.Selection =
     if String.IsNullOrWhiteSpace prompt then
-        fail AskFailure.EmptyPrompt
+        AskFailure.fail AskFailure.EmptyPrompt
 
     let tool =
         match ServerTool.tryParseList option.Tools with
         | Ok tool -> tool
-        | Error name -> fail (AskFailure.UnknownTool name)
+        | Error name -> AskFailure.fail (AskFailure.UnknownTool name)
 
     let selection =
         match ModelSelection.tryParse option.Model with
         | Some selection -> selection
-        | None -> fail (AskFailure.UnknownModel option.Model)
+        | None -> AskFailure.fail (AskFailure.UnknownModel option.Model)
 
     tool, selection
+
+/// GitHubのMCPサーバへ接続する時に、サーバへ渡すトークンを取り出す。
+/// 取り出したトークンは`secret`へ覚えさせる。
+let private githubAccess
+    (settings: Settings.Settings)
+    (secret: Secret.Registry)
+    (scope: GithubMcp.Scope option)
+    : Task<Conversation.GithubAccess option> =
+    task {
+        match scope with
+        | None -> return None
+        | Some scope ->
+            let! token = GithubCli.fetchToken settings.GithubCli
+            secret.Remember token
+            return Some({ Scope = scope; Token = token }: Conversation.GithubAccess)
+    }
 
 /// モデルの指定を、APIへ送るIDへ解決する。
 let private resolveModel
@@ -72,8 +82,8 @@ let private resolveModel
             let! models = ClaudeApi.listModel client timeout
 
             match ModelSelection.newestActive line models with
-            | Some newest -> return ModelSelection.ModelId.op_Implicit newest.ID
-            | None -> return fail (AskFailure.NoActiveModel line)
+            | Some newest -> return ModelSelection.modelId newest.ID
+            | None -> return AskFailure.fail (AskFailure.NoActiveModel line)
     }
 
 /// リクエストを送って、サーバーツールがターンを中断している間は続きを求める。
@@ -114,15 +124,7 @@ let run
         let tool, selection = validate option prompt
 
         // 手元で済むことを、APIへ問い合わせる前に済ませる。
-        let! github =
-            task {
-                match option.GithubScope with
-                | None -> return None
-                | Some scope ->
-                    let! token = GithubCli.fetchToken settings.GithubCli CancellationToken.None
-                    secret.Remember token
-                    return Some(scope, token)
-            }
+        let! github = githubAccess settings secret option.GithubScope
 
         use authd = Authd.connect settings.AuthdSocket
         use http = ClaudeApi.transport ()

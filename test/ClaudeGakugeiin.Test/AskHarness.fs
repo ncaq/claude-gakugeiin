@@ -32,6 +32,14 @@ let greeting: MessageStream.Reply =
       StopReason = "end_turn"
       Usage = MessageStream.tokens 12 34 }
 
+/// Web検索の途中で中断した応答。
+let paused: MessageStream.Reply =
+    { greeting with
+        Block =
+            [ MessageStream.serverToolUse "srvtoolu_01" "web_search" """{"query":"weather"}"""
+              MessageStream.webSearchResult "srvtoolu_01" ]
+        StopReason = "pause_turn" }
+
 /// 1回の`ask`を取り巻く偽の外部。
 /// 偽のClaude APIには、既定のモデルの一覧と既定の応答を登録しておく。
 /// `use`で受けると、スコープを抜ける時に偽の外部を片付ける。
@@ -54,7 +62,7 @@ type World
 
     do
         api.StubModel [ catalog ]
-        api.StubMessage [ FakeClaudeApi.Stream(MessageStream.render greeting) ]
+        api.StubMessage [ FakeClaudeApi.stream greeting ]
 
     /// 偽の外部の中にファイルを置くための一時ディレクトリ。
     member _.Directory: TemporaryDirectory = directory
@@ -134,3 +142,9 @@ let failure (outcome: Outcome) : ErrorDetail =
 /// 偽のClaude APIが受け取った、ただ1つのMessages APIのリクエストのボディ。
 let onlyMessageBody (world: World) : MessageBody =
     Assert.Single<MessageBody> world.Api.MessageBody
+
+/// 外部と一切やり取りしなかったことを確かめる。
+let assertUntouched (world: World) : unit =
+    Assert.Empty world.Api.Request
+    Assert.Empty world.Authd.Request
+    Assert.Equal(None, FakeGithubCli.receivedArgument world.GithubCli)

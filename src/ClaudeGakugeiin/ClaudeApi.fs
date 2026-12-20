@@ -3,6 +3,7 @@ module ClaudeGakugeiin.ClaudeApi
 
 open System
 open System.Net.Http
+open System.Net.Http.Headers
 open System.Threading
 open System.Threading.Tasks
 open Anthropic
@@ -10,6 +11,21 @@ open Anthropic.Exceptions
 open Anthropic.Models.Beta.Messages
 open Anthropic.Models.Models
 open FSharp.Control
+
+/// リクエストへサロゲートを付ける。
+/// 公式SDKが付けた資格情報が残っていても、サロゲートの他には何も送らない。
+let private attach (credential: Surrogate.Credential) (request: HttpRequestMessage) : unit =
+    request.Headers.Authorization <- null
+
+    match credential.Placement with
+    | Surrogate.BearerHeader ->
+        request.Headers.Authorization <-
+            AuthenticationHeaderValue("Bearer", credential.Surrogate.Reveal())
+    | Surrogate.CustomHeader name ->
+        request.Headers.Remove name |> ignore<bool>
+
+        request.Headers.TryAddWithoutValidation(name, credential.Surrogate.Reveal())
+        |> ignore<bool>
 
 /// リクエストを送る直前に、送り先を確かめてからサロゲートを受け取って付けるハンドラ。
 /// サロゲートがいつまで使えるのかは分かっていないので、やり直しを含むリクエストのたびに受け取り直す。
@@ -30,24 +46,11 @@ type CredentialHandler(settings: Settings.Settings, authd: HttpClient, secret: S
             let host = request.RequestUri.Host
 
             if not (Set.contains host settings.AllowedHost) then
-                raise (AskFailure.AskFailed(AskFailure.DisallowedHost host))
+                AskFailure.fail (AskFailure.DisallowedHost host)
 
             let! credential = Authd.fetch authd settings.AuthdTimeout cancellation
             secret.Remember credential.Surrogate
-
-            // 公式SDKが付けた資格情報が残っていても、サロゲートの他には何も送らない。
-            request.Headers.Authorization <- null
-
-            match credential.Placement with
-            | Surrogate.BearerHeader ->
-                request.Headers.Authorization <-
-                    Headers.AuthenticationHeaderValue("Bearer", credential.Surrogate.Reveal())
-            | Surrogate.CustomHeader name ->
-                request.Headers.Remove name |> ignore<bool>
-
-                request.Headers.TryAddWithoutValidation(name, credential.Surrogate.Reveal())
-                |> ignore<bool>
-
+            attach credential request
             return! this.Forward(request, cancellation)
         }
 
@@ -78,27 +81,27 @@ let connect
         StreamIdleTimeout = Nullable timeout
     )
 
-/// 公式SDKが伝える失敗を、`ask`の失敗へ写す。
-/// ハンドラが送出した`ask`の失敗は、そのまま通す。
+/// 公式SDKが伝える失敗を、`ask`の失敗の理由として読む。
+/// ハンドラが送出した`ask`の失敗のような、公式SDKのものではない失敗には一致しない。
+[<return: Struct>]
+let private (|SdkFailure|_|) (timeout: TimeSpan) (failure: exn) : AskFailure.Reason voption =
+    match failure with
+    | :? AnthropicApiException as error ->
+        ValueSome(AskFailure.ApiRejected(Some error.StatusCode, error.Message))
+    | :? AnthropicIOException as error -> ValueSome(AskFailure.ConnectionFailed error.Message)
+    // ステータスを持たない失敗。ストリームの途中でAPIがエラーを伝えた時などに届く。
+    | :? AnthropicException as error -> ValueSome(AskFailure.ApiRejected(None, error.Message))
+    | :? OperationCanceledException as error when (error.InnerException :? TimeoutException) ->
+        ValueSome(AskFailure.RequestTimedOut timeout)
+    | _ -> ValueNone
+
+/// 公式SDKが伝える失敗を、`ask`の失敗へ写す。それ以外の失敗は、そのまま通す。
 let private guard (timeout: TimeSpan) (action: unit -> Task<'Value>) : Task<'Value> =
     task {
         try
             return! action ()
-        with
-        | :? AnthropicApiException as error ->
-            return
-                raise (
-                    AskFailure.AskFailed(
-                        AskFailure.ApiRejected(Some error.StatusCode, error.Message)
-                    )
-                )
-        | :? AnthropicIOException as error ->
-            return raise (AskFailure.AskFailed(AskFailure.ConnectionFailed error.Message))
-        // ステータスを持たない失敗。ストリームの途中でAPIがエラーを伝えた時などに届く。
-        | :? AnthropicException as error ->
-            return raise (AskFailure.AskFailed(AskFailure.ApiRejected(None, error.Message)))
-        | :? OperationCanceledException as error when (error.InnerException :? TimeoutException) ->
-            return raise (AskFailure.AskFailed(AskFailure.RequestTimedOut timeout))
+        with SdkFailure timeout reason ->
+            return AskFailure.fail reason
     }
 
 /// Models APIの一覧を、最後のページまで辿って集める。

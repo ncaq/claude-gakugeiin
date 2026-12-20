@@ -67,7 +67,7 @@ let private everyBlock: MessageStream.Reply =
 let ``the official SDK reads a rendered reply as the blocks it was built from`` () : Task =
     task {
         use api = new Server()
-        api.StubMessage [ Stream(MessageStream.render everyBlock) ]
+        api.StubMessage [ stream everyBlock ]
         use client = connect api
 
         let! message = client.Beta.Messages.CreateStreaming(hello).Aggregate()
@@ -84,7 +84,7 @@ let ``the official SDK reads a rendered reply as the blocks it was built from`` 
 let ``the official SDK reads the usage of a rendered reply`` () : Task =
     task {
         use api = new Server()
-        api.StubMessage [ Stream(MessageStream.render everyBlock) ]
+        api.StubMessage [ stream everyBlock ]
         use client = connect api
 
         let! message = client.Beta.Messages.CreateStreaming(hello).Aggregate()

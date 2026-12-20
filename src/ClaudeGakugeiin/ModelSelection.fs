@@ -18,7 +18,10 @@ type Selection =
 
 /// 受け付けるファミリー。公式SDKが知っているものを、公式SDKの並びのまま全て受け付ける。
 /// mythosは検証を受けた組織だけが使えるが、使えない組織ではAPIが断るので、ここでは弾かない。
-let families: ModelLine list = Enum.GetValues<ModelLine>() |> List.ofArray
+let families: ModelLine list = SdkEnum.values<ModelLine>
+
+/// `--model`にファミリーとして書ける名前。
+let familyChoice: string list = List.map SdkEnum.name families
 
 /// 指定を省いた時のファミリー。
 let defaultFamily: ModelLine = ModelLine.Opus
@@ -29,10 +32,13 @@ let private pinnedPrefix: string = "claude-"
 /// 最も新しいモデルを指す語。単体では既定のファミリーを、`<ファミリー>-latest`ではそのファミリーを指す。
 let private latest: string = "latest"
 
+/// モデルのIDを、APIへ送る型へ包む。
+let modelId (id: string) : ModelId = ModelId.op_Implicit id
+
 /// `--model`の指定を読む。読めない指定は`None`。
 let tryParse (specifier: string) : Selection option =
     if specifier.StartsWith(pinnedPrefix, StringComparison.Ordinal) then
-        Some(Pinned(ModelId.op_Implicit specifier))
+        Some(Pinned(modelId specifier))
     elif specifier = latest then
         Some(NewestInFamily defaultFamily)
     else
@@ -45,8 +51,8 @@ let tryParse (specifier: string) : Selection option =
 /// モデルが、そのファミリーに属していて、今も使えるかどうか。
 /// どのファミリーにも属さないモデルは、`Line`が`null`になる。
 let private isActiveIn (line: ModelLine) (model: ModelInfo) : bool =
-    not (isNull (box model.Line))
-    && model.Line.Value() = line
+    Option.ofObj model.Line
+    |> Option.exists (fun (own: ApiEnum<string, ModelLine>) -> own.Value() = line)
     && model.Lifecycle.Value() = ModelInfoLifecycle.Active
 
 /// ファミリーの中でactiveなもののうち、最も新しいモデル。

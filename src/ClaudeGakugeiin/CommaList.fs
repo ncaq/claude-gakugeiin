@@ -6,3 +6,6 @@ open System
 let split (specifier: string) : string list =
     specifier.Split(',', StringSplitOptions.TrimEntries ||| StringSplitOptions.RemoveEmptyEntries)
     |> List.ofArray
+
+/// 項目を、人が読む説明に書けるカンマ区切りの並びにする。`split`で元の項目へ戻せる。
+let join (items: string list) : string = String.concat ", " items

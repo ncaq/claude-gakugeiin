@@ -7,6 +7,9 @@ open System.Diagnostics
 open System.Threading
 open System.Threading.Tasks
 
+/// トークンを標準出力へ出させる、GitHub CLIの引数。
+let private argument: string list = [ "auth"; "token" ]
+
 /// GitHub CLIの応答を待つ時間。
 /// 手元のログインの情報を読むだけなので、すぐに返らなければ止まっていると見なす。
 let private timeout: TimeSpan = TimeSpan.FromSeconds 30.0
@@ -15,15 +18,17 @@ let private timeout: TimeSpan = TimeSpan.FromSeconds 30.0
 /// GitHub CLIは失敗した時に資格情報を含む文章を出すことがあるので、
 /// 標準出力も標準エラー出力も、理由には入れない。
 let private unavailable (detail: string) : 'Value =
-    raise (AskFailure.AskFailed(AskFailure.GithubTokenUnavailable detail))
+    AskFailure.fail (AskFailure.GithubTokenUnavailable detail)
 
 /// `<command> auth token`を実行して、GitHubのトークンを取り出す。
-let fetchToken (command: string) (cancellation: CancellationToken) : Task<Secret.Text> =
+let fetchToken (command: string) : Task<Secret.Text> =
     task {
+        let invocation = String.concat " " (command :: argument)
+
         let start =
             ProcessStartInfo(
                 command,
-                [ "auth"; "token" ],
+                argument,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false
@@ -35,8 +40,7 @@ let fetchToken (command: string) (cancellation: CancellationToken) : Task<Secret
             with :? Win32Exception as error ->
                 unavailable $"%s{command}を実行できません: %s{error.Message}"
 
-        use limit = CancellationTokenSource.CreateLinkedTokenSource cancellation
-        limit.CancelAfter timeout
+        use limit = new CancellationTokenSource(timeout)
 
         try
             // 片方の出力だけを読んでいると、もう片方のパイプが詰まって終わらなくなる。
@@ -50,12 +54,12 @@ let fetchToken (command: string) (cancellation: CancellationToken) : Task<Secret
             let token = output.Trim()
 
             if running.ExitCode <> 0 then
-                return unavailable $"%s{command} auth tokenが終了コード%d{running.ExitCode}で失敗しました。"
+                return unavailable $"%s{invocation}が終了コード%d{running.ExitCode}で失敗しました。"
             elif String.IsNullOrEmpty token then
-                return unavailable $"%s{command} auth tokenがトークンを出しませんでした。"
+                return unavailable $"%s{invocation}がトークンを出しませんでした。"
             else
                 return Secret.Text token
-        with :? OperationCanceledException when not cancellation.IsCancellationRequested ->
+        with :? OperationCanceledException ->
             running.Kill(entireProcessTree = true)
-            return unavailable $"%s{command} auth tokenが%g{timeout.TotalSeconds}秒以内に終わりませんでした。"
+            return unavailable $"%s{invocation}が%g{timeout.TotalSeconds}秒以内に終わりませんでした。"
     }

@@ -35,6 +35,16 @@ type Reason =
 /// `ask`の失敗。殻のどこからでも送出して、入口で受けて報告する。
 exception AskFailed of reason: Reason
 
+/// `ask`の失敗を送出する。
+let fail (reason: Reason) : 'Value = raise (AskFailed reason)
+
+/// 入口で受けた例外を、報告する失敗の理由にする。
+/// 想定していない例外も、型の名前と説明を添えて、同じ形で報告できるようにする。
+let ofException (failure: exn) : Reason =
+    match failure with
+    | AskFailed reason -> reason
+    | unexpected -> Unexpected $"%s{unexpected.GetType().FullName}: %s{unexpected.Message}"
+
 /// 失敗の種類を表す、決まった名前。呼び出し側が失敗を見分けるのに使う。
 let kind (reason: Reason) : string =
     match reason with
@@ -57,13 +67,11 @@ let describe (reason: Reason) : string =
     | EmptyPrompt -> "プロンプトが空です。"
     | PromptFileUnreadable(path, detail) -> $"プロンプトのファイルを読めません: %s{path.PathDisplay}: %s{detail}"
     | UnknownModel specifier ->
-        let families =
-            ModelSelection.families |> List.map SdkEnum.name |> String.concat ", "
-
+        let families = CommaList.join ModelSelection.familyChoice
         $"モデルの指定を読めません: %s{specifier}。%s{families}のいずれか、latest、claude-で始まるIDを指定してください。"
     | NoActiveModel line -> $"%s{SdkEnum.name line}のファミリーに、activeなモデルがありません。"
     | UnknownTool name ->
-        let tools = ServerTool.all |> List.map ServerTool.name |> String.concat ", "
+        let tools = CommaList.join ServerTool.choice
         $"未知のサーバーツールです: %s{name}。%s{tools}から選んでください。"
     | GithubTokenUnavailable detail -> $"GitHubのトークンを取り出せません: %s{detail}"
     | CredentialUnavailable detail -> $"authdからサロゲートを受け取れません: %s{detail}"

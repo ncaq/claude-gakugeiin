@@ -40,8 +40,6 @@ let private answered: MessageStream.Reply =
       StopReason = "end_turn"
       Usage = MessageStream.tokens 200 30 }
 
-let private stream (reply: MessageStream.Reply) : MessageReply = Stream(MessageStream.render reply)
-
 /// メッセージが、応答のコンテンツブロックをそのまま持つassistantのターンであることを確かめる。
 let private assertEcho (reply: MessageStream.Reply) (message: MessageParam) : unit =
     Assert.Equal("assistant", message.Role)

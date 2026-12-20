@@ -39,6 +39,9 @@ type MessageReply =
     /// `location`へのリダイレクトを返す。
     | Redirect of location: string
 
+/// 最後まで届く応答を、ストリーミングで返す返事。
+let stream (reply: MessageStream.Reply) : MessageReply = Stream(MessageStream.render reply)
+
 /// APIのエラーのボディ。
 let errorBody (errorType: string) (message: string) : string =
     sprintf
@@ -82,19 +85,14 @@ let private pageJson (page: Model list) (hasMore: bool) : string =
         (id List.tryLast)
         (if hasMore then "true" else "false")
 
+let private response (status: int) (contentType: string) (body: string) : IResponseBuilder =
+    Response.Create().WithStatusCode(status).WithHeader("Content-Type", contentType).WithBody(body)
+
 let private jsonResponse (status: int) (body: string) : IResponseBuilder =
-    Response
-        .Create()
-        .WithStatusCode(status)
-        .WithHeader("Content-Type", "application/json")
-        .WithBody(body)
+    response status "application/json" body
 
 let private streamResponse (event: string) : IResponseBuilder =
-    Response
-        .Create()
-        .WithStatusCode(200)
-        .WithHeader("Content-Type", "text/event-stream")
-        .WithBody(event)
+    response 200 "text/event-stream" event
 
 let private messageResponse (reply: MessageReply) : IResponseBuilder =
     match reply with

@@ -176,20 +176,20 @@ let private messageDelta (reply: Reply) : string =
         usage
     |> event "message_delta"
 
+/// 応答の始まりから、全てのコンテンツブロックを送り終えるまでのイベント。
+let private opening (reply: Reply) : string list =
+    messageStart reply :: (reply.Block |> List.mapi blockEvent |> List.concat)
+
 /// 最後まで届いた応答の、イベントの並び。
 let render (reply: Reply) : string =
-    [ [ messageStart reply ]
-      reply.Block |> List.mapi blockEvent |> List.concat
-      [ messageDelta reply; event "message_stop" """{"type":"message_stop"}""" ] ]
-    |> List.concat
+    opening reply
+    @ [ messageDelta reply; event "message_stop" """{"type":"message_stop"}""" ]
     |> String.concat ""
 
 /// コンテンツブロックを送った後に、APIが過負荷のエラーを伝えて終わる応答の、イベントの並び。
 let renderInterrupted (reply: Reply) : string =
-    [ [ messageStart reply ]
-      reply.Block |> List.mapi blockEvent |> List.concat
-      [ event
+    opening reply
+    @ [ event
             "error"
-            """{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}""" ] ]
-    |> List.concat
+            """{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}""" ]
     |> String.concat ""

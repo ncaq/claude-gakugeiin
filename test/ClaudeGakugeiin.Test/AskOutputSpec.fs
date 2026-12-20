@@ -7,8 +7,6 @@ open ClaudeGakugeiin.Test.AskHarness
 open ClaudeGakugeiin.Test.FakeClaudeApi
 open ClaudeGakugeiin.Test.JsonContract
 
-let private stream (reply: MessageStream.Reply) : MessageReply = Stream(MessageStream.render reply)
-
 /// Web検索とWeb取得とMCPのツールを使ってから中断した応答。
 let private researching: MessageStream.Reply =
     { Model = "claude-opus-5-5"

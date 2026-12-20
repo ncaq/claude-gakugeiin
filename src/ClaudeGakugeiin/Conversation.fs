@@ -7,6 +7,15 @@ open Anthropic.Core
 open Anthropic.Models.Beta
 open Anthropic.Models.Beta.Messages
 
+/// GitHubのMCPサーバへの繋ぎ方。
+type GithubAccess =
+    {
+        /// サーバで使えるツールの範囲。
+        Scope: GithubMcp.Scope
+        /// サーバへ渡すトークン。
+        Token: Secret.Text
+    }
+
 /// 形を確かめ終えた、1回の`ask`の内容。
 type Question =
     {
@@ -19,12 +28,13 @@ type Question =
         ServerTool: ServerTool.Tool list
         /// Web検索とWeb取得のそれぞれを使える回数の上限。
         ToolMaxUses: int64
-        /// GitHubのMCPサーバで使えるツールの範囲と、サーバへ渡すトークン。接続しない時は`None`。
-        Github: (GithubMcp.Scope * Secret.Text) option
+        /// 接続しない時は`None`。
+        Github: GithubAccess option
     }
 
 /// Messages APIのMCPコネクタを有効にする、ベータの印。
-let private mcpClientBeta: AnthropicBeta = AnthropicBeta.McpClient2025_11_20
+let private mcpClientBeta: ApiEnum<string, AnthropicBeta> =
+    SdkEnum.wrap AnthropicBeta.McpClient2025_11_20
 
 /// サーバーツールの定義。版は、書いた時点で最新のものを使う。
 /// code_executionの定義には上限の欄が無く、付けるとAPIが400を返す。
@@ -52,13 +62,21 @@ let private githubToolset (scope: GithubMcp.Scope) : BetaToolUnion =
             )
         )
 
-/// GitHubのMCPサーバへの繋ぎ方。
+/// GitHubのMCPサーバの定義。
 let private githubServer (token: Secret.Text) : BetaRequestMcpServerUrlDefinition =
     BetaRequestMcpServerUrlDefinition(
         Name = GithubMcp.serverName,
         Url = GithubMcp.serverUrl,
         AuthorizationToken = token.Reveal()
     )
+
+/// リクエストへ載せるツールの定義。
+/// サーバーツールの後ろに、接続する時だけGitHubのMCPサーバのツールセットを続ける。
+let private toolDefinition (question: Question) : BetaToolUnion list =
+    (question.ServerTool |> List.map (serverTool question.ToolMaxUses))
+    @ (question.Github
+       |> Option.map (fun (github: GithubAccess) -> githubToolset github.Scope)
+       |> Option.toList)
 
 /// 最初に送るリクエスト。
 /// 値を持たない欄へ`null`を入れて送らないように、値がある欄だけを足していく。
@@ -73,28 +91,23 @@ let firstRequest (question: Question) : MessageCreateParams =
         | Some level ->
             MessageCreateParams(
                 parameters,
-                OutputConfig = BetaOutputConfig(Effort = ApiEnum<string, Effort>.op_Implicit level)
+                OutputConfig = BetaOutputConfig(Effort = SdkEnum.wrap level)
             )
         | None -> parameters
 
     let withTool (parameters: MessageCreateParams) : MessageCreateParams =
-        let tool =
-            (question.ServerTool |> List.map (serverTool question.ToolMaxUses))
-            @ (question.Github
-               |> Option.map (fun (scope: GithubMcp.Scope, _) -> githubToolset scope)
-               |> Option.toList)
-
-        match tool with
+        match toolDefinition question with
         | [] -> parameters
         | tool -> MessageCreateParams(parameters, Tools = tool)
 
     let withGithub (parameters: MessageCreateParams) : MessageCreateParams =
         match question.Github with
-        | Some(_, token) ->
-            let beta: ApiEnum<string, AnthropicBeta> =
-                ApiEnum<string, AnthropicBeta>.op_Implicit mcpClientBeta
-
-            MessageCreateParams(parameters, McpServers = [ githubServer token ], Betas = [ beta ])
+        | Some github ->
+            MessageCreateParams(
+                parameters,
+                McpServers = [ githubServer github.Token ],
+                Betas = [ mcpClientBeta ]
+            )
         | None -> parameters
 
     MessageCreateParams(
@@ -107,17 +120,10 @@ let firstRequest (question: Question) : MessageCreateParams =
     |> withTool
     |> withGithub
 
-/// 応答の`stop_reason`。応答が途中で終わって伝えられなかった時は`None`。
-let private stopReason (message: BetaMessage) : ApiEnum<string, BetaStopReason> option =
-    // 公式SDKの型は`null`を許す注釈を持たないので、`obj`を経由して確かめる。
-    message.StopReason
-    |> box
-    |> Option.ofObj
-    |> Option.map (fun _ -> message.StopReason)
-
 /// サーバーツールが長いターンを中断した応答かどうか。
+/// 応答が途中で終わって`stop_reason`を伝えられなかった時は、中断ではない。
 let isPaused (message: BetaMessage) : bool =
-    stopReason message
+    Option.ofObj message.StopReason
     |> Option.exists (fun (reason: ApiEnum<string, BetaStopReason>) ->
         reason.Value() = BetaStopReason.PauseTurn)
 
@@ -153,7 +159,7 @@ let private blockText (block: BetaContentBlock) : string option =
     | :? BetaTextBlock as text -> Some text.Text
     | _ -> None
 
-/// 全てのラウンドの応答を、1つの結果にまとめる。
+/// 全てのラウンドの応答を、1つの結果にまとめる。`rounds`には1つ以上の応答を渡す。
 /// 続きの要求はそれまでの会話を送り直すので、ラウンドごとに入力のトークンが課金される。
 /// 呼び出し側が費用を知れるように、使用量は最後のラウンドの値ではなく合計にする。
 let summarize (effort: Effort option) (rounds: BetaMessage list) : Report.AskOutput =
@@ -163,21 +169,21 @@ let summarize (effort: Effort option) (rounds: BetaMessage list) : Report.AskOut
         rounds
         |> List.collect (fun (message: BetaMessage) -> List.ofSeq message.Content)
 
+    let usage = rounds |> List.map (fun (message: BetaMessage) -> message.Usage)
+
     let serverToolUse =
-        rounds
-        |> List.choose (fun (message: BetaMessage) -> Option.ofObj message.Usage.ServerToolUse)
+        usage
+        |> List.choose (fun (usage: BetaUsage) -> Option.ofObj usage.ServerToolUse)
 
     { Model = last.Model.Raw()
       Effort = Option.map SdkEnum.name effort
       // 公式SDKがまだ知らない理由も、APIが伝えた名前のまま出す。
       StopReason =
-        stopReason last
+        Option.ofObj last.StopReason
         |> Option.map (fun (reason: ApiEnum<string, BetaStopReason>) -> reason.Raw())
       Usage =
-        { InputTokens =
-            rounds |> List.sumBy (fun (message: BetaMessage) -> message.Usage.InputTokens)
-          OutputTokens =
-            rounds |> List.sumBy (fun (message: BetaMessage) -> message.Usage.OutputTokens) }
+        { InputTokens = usage |> List.sumBy (fun (usage: BetaUsage) -> usage.InputTokens)
+          OutputTokens = usage |> List.sumBy (fun (usage: BetaUsage) -> usage.OutputTokens) }
       // 引用があると、APIは1つの文の途中でもtextブロックを分けるので、区切りを挟まずに繋げる。
       Text = block |> List.choose blockText |> String.concat ""
       ServerToolUse =

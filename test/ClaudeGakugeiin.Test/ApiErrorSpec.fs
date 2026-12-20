@@ -57,18 +57,8 @@ let ``an error in the middle of a continuation is reported`` () : Task =
     task {
         use world = new World()
 
-        let paused =
-            { greeting with
-                Block =
-                    [ MessageStream.serverToolUse
-                          "srvtoolu_01"
-                          "web_search"
-                          """{"query":"weather"}"""
-                      MessageStream.webSearchResult "srvtoolu_01" ]
-                StopReason = "pause_turn" }
-
         world.Api.StubMessage
-            [ Stream(MessageStream.render paused)
+            [ stream paused
               ErrorStatus(400, errorBody "invalid_request_error" "unexpected tool_use_id") ]
 
         let! outcome = askHello world []
