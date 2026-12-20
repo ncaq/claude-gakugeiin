@@ -511,8 +511,8 @@
   },
   {
     "pname": "Scriban.Signed",
-    "version": "7.6.1",
-    "hash": "sha256-d9GFCGeuZvi1/zGjY8UZv/lwXTX4syYYEzs5AZi1T0I="
+    "version": "7.7.0",
+    "hash": "sha256-/pzcFRciBjJD3C+jtj+S8Cgjdq67+Kssrvsv6EbcyDs="
   },
   {
     "pname": "SharpYaml",
