@@ -16,7 +16,7 @@
     <Compile Include="FakeClaudeApiSpec.fs" />
     <Compile Include="FakeGithubCliSpec.fs" />
     <Compile Include="MessageStreamSpec.fs" />
-    <Compile Include="LibSpec.fs" />
+    <Compile Include="SdkEnumSpec.fs" />
     <Compile Include="ModelSelectionSpec.fs" />
     <Compile Include="ServerToolSpec.fs" />
     <Compile Include="SettingsSpec.fs" />

@@ -18,7 +18,8 @@ let githubToken: string = "gho_test-github-token"
 
 /// 偽のClaude APIが既定で返すモデルの一覧。
 let catalog: FakeClaudeApi.Model list =
-    [ FakeClaudeApi.model "claude-fable-5-2" "fable" "active" "2026-11-01T00:00:00Z"
+    [ FakeClaudeApi.model "claude-mythos-5-2" "mythos" "active" "2026-11-01T00:00:00Z"
+      FakeClaudeApi.model "claude-fable-5-2" "fable" "active" "2026-11-01T00:00:00Z"
       FakeClaudeApi.model "claude-sonnet-5-5" "sonnet" "active" "2026-10-01T00:00:00Z"
       FakeClaudeApi.model "claude-opus-5-5" "opus" "active" "2026-09-21T00:00:00Z"
       FakeClaudeApi.model "claude-haiku-5-5" "haiku" "active" "2026-08-01T00:00:00Z"

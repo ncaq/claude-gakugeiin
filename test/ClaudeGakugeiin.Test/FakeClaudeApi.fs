@@ -59,7 +59,8 @@ type Request =
 let private modelPath: string = "/v1/models"
 let private messagePath: string = "/v1/messages"
 
-let private modelJson (model: Model) : string =
+/// Models APIの一覧に載る、1件のJSON。
+let modelJson (model: Model) : string =
     let line = model.Line |> Option.map quote |> Option.defaultValue "null"
 
     [ sprintf """{"type":"model","id":%s,"display_name":%s,""" (quote model.Id) (quote model.Id)

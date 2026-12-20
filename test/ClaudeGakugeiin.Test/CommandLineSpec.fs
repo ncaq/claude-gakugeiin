@@ -2,7 +2,10 @@ module ClaudeGakugeiin.Test.CommandLineSpec
 
 open System
 open System.Threading.Tasks
+open Anthropic.Models.Beta.Messages
+open Anthropic.Models.Models
 open Xunit
+open ClaudeGakugeiin
 open ClaudeGakugeiin.Test.AskHarness
 
 /// `ask`が受け付けるオプション。ヘルプに並ぶ順。
@@ -60,15 +63,29 @@ let ``the help of ask lists every option in the declared order`` () : Task =
     }
 
 [<Fact>]
-let ``the help of ask names the families from the most capable`` () : Task =
+let ``the help of ask names every family in the order of the SDK`` () : Task =
     task {
         use world = new World()
         let! outcome = ask world [ "--help" ]
 
         let found =
-            [ "fable"; "opus"; "sonnet"; "haiku" ] |> List.map (position outcome.Output)
+            Enum.GetValues<ModelLine>()
+            |> List.ofArray
+            |> List.map (SdkEnum.name >> position outcome.Output)
 
         Assert.Equal<int list>(List.sort found, found)
+    }
+
+[<Fact>]
+let ``the help of ask names every effort the SDK knows`` () : Task =
+    task {
+        use world = new World()
+        let! outcome = ask world [ "--help" ]
+
+        for level in Enum.GetValues<Effort>() do
+            Assert.Contains(SdkEnum.name level, outcome.Output, StringComparison.Ordinal)
+
+        Assert.Contains("none", outcome.Output, StringComparison.Ordinal)
     }
 
 /// 使い方の誤りになるコマンドライン引数。空白で区切って書く。

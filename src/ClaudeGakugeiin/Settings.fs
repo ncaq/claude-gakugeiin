@@ -18,8 +18,27 @@ type Settings =
         GithubCli: string
     }
 
+/// Claude APIの本番のホスト。
+let private productionHost: string = "api.anthropic.com"
+
+/// Museのランタイムが用意する、authdのソケットの既定のパス。
+let private defaultAuthdSocket: string = "/run/hatch/auth/authd.sock"
+
+/// authdのソケットのパスを上書きする環境変数。
+let private authdSocketVariable: string = "JARVIS_AUTHD_SOCK"
+
 /// 既定の設定。環境変数を読むのはここだけにする。
 /// `lookup`は環境変数の名前から値を引く。
+/// 公式SDKは`ANTHROPIC_BASE_URL`で送り先を変えられるが、
+/// 環境変数だけでサロゲートを別のホストへ送らせることができないように、送り先は固定する。
 let fromEnvironment (lookup: string -> string option) : Settings =
-    let authdSocket = lookup "JARVIS_AUTHD_SOCK"
-    raise (NotImplementedException $"fromEnvironment %A{authdSocket}")
+    let authdSocket =
+        lookup authdSocketVariable
+        |> Option.filter (fun (path: string) -> not (String.IsNullOrWhiteSpace path))
+        |> Option.defaultValue defaultAuthdSocket
+
+    { ApiBaseUrl = Uri $"https://%s{productionHost}/"
+      AllowedHost = Set.singleton productionHost
+      AuthdSocket = Paths.resolveFile authdSocket
+      AuthdTimeout = TimeSpan.FromSeconds 5.0
+      GithubCli = "gh" }

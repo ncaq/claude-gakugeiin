@@ -18,6 +18,7 @@ let ``the newest active opus is used when no model is given`` () : Task =
     }
 
 [<Theory>]
+[<InlineData("mythos", "claude-mythos-5-2")>]
 [<InlineData("fable", "claude-fable-5-2")>]
 [<InlineData("opus", "claude-opus-5-5")>]
 [<InlineData("sonnet", "claude-sonnet-5-5")>]
@@ -123,7 +124,7 @@ let ``every page of the model list is searched`` () : Task =
 
 [<Theory>]
 [<InlineData("gpt-5")>]
-[<InlineData("mythos")>]
+[<InlineData("saga")>]
 [<InlineData("opus-5-5")>]
 let ``an unknown model is refused before anything is sent`` (specifier: string) : Task =
     task {

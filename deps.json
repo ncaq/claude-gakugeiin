@@ -25,6 +25,11 @@
     "hash": "sha256-nkSCqy0kVUDCTvrPQzpu8dNek7sg8DeuNg0L5M06y64="
   },
   {
+    "pname": "FSharp.Control.TaskSeq",
+    "version": "1.1.1",
+    "hash": "sha256-iIlWObKeUxxRUhFvk237qyjlLH0TCpKmululyfNIguk="
+  },
+  {
     "pname": "FSharp.Core",
     "version": "10.1.405",
     "hash": "sha256-7IHGcjOMgzAcPUyUzVfCLX4RuyVzpGtOLPB5IuAMafI="

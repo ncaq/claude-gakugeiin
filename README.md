@@ -2,6 +2,24 @@
 
 Easy connector to Claude Console API.
 
+## Usage
+
+Claudeへプロンプトを1つ送って、回答をJSONで受け取ります。
+
+```console
+claude-gakugeiin ask --prompt '空はなぜ青いのですか?'
+```
+
+オプションは`claude-gakugeiin ask --help`で確認できます。
+
+成功すると結果のJSONを標準出力へ出します。
+失敗すると`error`を持つJSONを標準エラー出力へ出して、
+終了コード1で終わります。
+
+認証には、
+Museのランタイムのauthdから受け取るサロゲートを使います。
+Museのランタイムの外では動きません。
+
 ## Development
 
 ### Setup
