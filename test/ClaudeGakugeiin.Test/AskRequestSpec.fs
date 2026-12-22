@@ -34,6 +34,17 @@ let ``the defaults ask for 64000 tokens over a streaming response`` () : Task =
     }
 
 [<Fact>]
+let ``automatic caching is enabled at the top level`` () : Task =
+    task {
+        use world = new World()
+        let! outcome = askHello world []
+
+        success outcome |> ignore<AskOutput>
+
+        Assert.Equal(Some { Type = "ephemeral"; Ttl = None }, (onlyMessageBody world).CacheControl)
+    }
+
+[<Fact>]
 let ``max-tokens sets the limit of the response`` () : Task =
     task {
         use world = new World()

@@ -59,6 +59,8 @@ let private everyBlock: MessageStream.Reply =
       StopReason = "pause_turn"
       Usage =
         { InputTokens = 123
+          CacheCreationInputTokens = 1000
+          CacheReadInputTokens = 2000
           OutputTokens = 45
           WebSearchRequests = 2
           WebFetchRequests = 1 } }
@@ -90,6 +92,8 @@ let ``the official SDK reads the usage of a rendered reply`` () : Task =
         let! message = client.Beta.Messages.CreateStreaming(hello).Aggregate()
 
         Assert.Equal(123L, message.Usage.InputTokens)
+        Assert.Equal(Nullable 1000L, message.Usage.CacheCreationInputTokens)
+        Assert.Equal(Nullable 2000L, message.Usage.CacheReadInputTokens)
         Assert.Equal(45L, message.Usage.OutputTokens)
         Assert.Equal(2L, message.Usage.ServerToolUse.WebSearchRequests)
         Assert.Equal(1L, message.Usage.ServerToolUse.WebFetchRequests)

@@ -30,6 +30,8 @@ let private researching: MessageStream.Reply =
       StopReason = "pause_turn"
       Usage =
         { InputTokens = 100
+          CacheCreationInputTokens = 300
+          CacheReadInputTokens = 0
           OutputTokens = 20
           WebSearchRequests = 2
           WebFetchRequests = 0 } }
@@ -53,6 +55,8 @@ let private concluding: MessageStream.Reply =
       StopReason = "end_turn"
       Usage =
         { InputTokens = 400
+          CacheCreationInputTokens = 50
+          CacheReadInputTokens = 350
           OutputTokens = 60
           WebSearchRequests = 1
           WebFetchRequests = 1 } }
@@ -67,7 +71,14 @@ let ``the answer of a single round is reported`` () : Task =
         Assert.Equal("claude-opus-5-5", output.Model)
         Assert.Equal("end_turn", output.StopReason)
         Assert.Equal("こんにちは", output.Text)
-        Assert.Equal({ InputTokens = 12; OutputTokens = 34 }, output.Usage)
+
+        Assert.Equal(
+            { InputTokens = 12
+              CacheCreationInputTokens = 0
+              CacheReadInputTokens = 0
+              OutputTokens = 34 },
+            output.Usage
+        )
     }
 
 [<Fact>]
@@ -238,7 +249,13 @@ let ``the token usage is summed over every round`` () : Task =
         world.Api.StubMessage [ stream researching; stream concluding ]
         let! outcome = askHello world []
 
-        Assert.Equal({ InputTokens = 500; OutputTokens = 80 }, (success outcome).Usage)
+        Assert.Equal(
+            { InputTokens = 500
+              CacheCreationInputTokens = 350
+              CacheReadInputTokens = 350
+              OutputTokens = 80 },
+            (success outcome).Usage
+        )
     }
 
 [<Fact>]

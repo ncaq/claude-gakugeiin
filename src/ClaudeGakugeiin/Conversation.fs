@@ -113,7 +113,10 @@ let firstRequest (question: Question) : MessageCreateParams =
     MessageCreateParams(
         Model = question.Model,
         MaxTokens = question.MaxTokens,
-        Messages = [ BetaMessageParam(BetaUserMessageParam(Content = question.Prompt)) ]
+        Messages = [ BetaMessageParam(BetaUserMessageParam(Content = question.Prompt)) ],
+        // トップレベルの指定で自動キャッシュを有効にする。
+        // ブレークポイントはAPIが最後のキャッシュ可能なブロックへ付け、会話が伸びるにつれて前へ進める。
+        CacheControl = BetaCacheControlEphemeral()
     )
     |> withSystem
     |> withEffort
@@ -183,6 +186,14 @@ let summarize (effort: Effort option) (rounds: BetaMessage list) : Report.AskOut
         |> Option.map (fun (reason: ApiEnum<string, BetaStopReason>) -> reason.Raw())
       Usage =
         { InputTokens = usage |> List.sumBy (fun (usage: BetaUsage) -> usage.InputTokens)
+          CacheCreationInputTokens =
+            usage
+            |> List.sumBy (fun (usage: BetaUsage) ->
+                usage.CacheCreationInputTokens |> Option.ofNullable |> Option.defaultValue 0L)
+          CacheReadInputTokens =
+            usage
+            |> List.sumBy (fun (usage: BetaUsage) ->
+                usage.CacheReadInputTokens |> Option.ofNullable |> Option.defaultValue 0L)
           OutputTokens = usage |> List.sumBy (fun (usage: BetaUsage) -> usage.OutputTokens) }
       // 引用があると、APIは1つの文の途中でもtextブロックを分けるので、区切りを挟まずに繋げる。
       Text = block |> List.choose blockText |> String.concat ""
