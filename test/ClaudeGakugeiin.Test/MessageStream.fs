@@ -102,13 +102,17 @@ let mcpToolResult (toolUseId: string) (content: string) : Block =
 /// 1回の応答の使用量。
 type Usage =
     { InputTokens: int
+      CacheCreationInputTokens: int
+      CacheReadInputTokens: int
       OutputTokens: int
       WebSearchRequests: int
       WebFetchRequests: int }
 
-/// サーバーツールを使わなかった応答の使用量。
+/// サーバーツールを使わず、キャッシュにも触れなかった応答の使用量。
 let tokens (input: int) (output: int) : Usage =
     { InputTokens = input
+      CacheCreationInputTokens = 0
+      CacheReadInputTokens = 0
       OutputTokens = output
       WebSearchRequests = 0
       WebFetchRequests = 0 }
@@ -164,11 +168,16 @@ let private messageDelta (reply: Reply) : string =
             reply.Usage.WebFetchRequests
 
     let usage =
-        sprintf
-            """{"input_tokens":%d,"output_tokens":%d,"server_tool_use":%s}"""
-            reply.Usage.InputTokens
-            reply.Usage.OutputTokens
-            serverToolUse
+        [ sprintf
+              """{"input_tokens":%d,"cache_creation_input_tokens":%d,"""
+              reply.Usage.InputTokens
+              reply.Usage.CacheCreationInputTokens
+          sprintf
+              """"cache_read_input_tokens":%d,"output_tokens":%d,"server_tool_use":%s}"""
+              reply.Usage.CacheReadInputTokens
+              reply.Usage.OutputTokens
+              serverToolUse ]
+        |> String.concat ""
 
     sprintf
         """{"type":"message_delta","delta":{"stop_reason":%s,"stop_sequence":null},"usage":%s}"""

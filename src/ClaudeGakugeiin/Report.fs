@@ -8,6 +8,8 @@ open System.Threading.Tasks
 /// 全てのラウンドを合計したトークンの使用量。
 type UsageOutput =
     { InputTokens: int64
+      CacheCreationInputTokens: int64
+      CacheReadInputTokens: int64
       OutputTokens: int64 }
 
 /// 全てのラウンドを合計した、サーバーツールの使用回数。

@@ -27,7 +27,11 @@ let read<'Record> (json: string) : 'Record =
 let quote (text: string) : string = JsonSerializer.Serialize text
 
 /// `usage`のうち、全てのラウンドを合計して出す欄。
-type UsageOutput = { InputTokens: int; OutputTokens: int }
+type UsageOutput =
+    { InputTokens: int
+      CacheCreationInputTokens: int
+      CacheReadInputTokens: int
+      OutputTokens: int }
 
 /// `ask`が成功した時に標準出力へ出すJSON。
 type AskOutput =
@@ -82,6 +86,9 @@ type McpServer =
 /// Messages APIへ送る`output_config`。
 type OutputConfig = { Effort: string option }
 
+/// Messages APIへ送るトップレベルの`cache_control`。
+type CacheControl = { Type: string; Ttl: string option }
+
 /// Messages APIへ送る`messages`の1件。
 type MessageParam =
     {
@@ -102,6 +109,7 @@ type MessageBody =
         Tools: ToolDefinition list option
         McpServers: McpServer list option
         OutputConfig: OutputConfig option
+        CacheControl: CacheControl option
     }
 
 /// textブロック。
