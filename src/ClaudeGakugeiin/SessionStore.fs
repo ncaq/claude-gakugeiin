@@ -44,6 +44,13 @@ let prepare (directory: IAbsoluteDirectoryPath) : unit =
         else
             Directory.CreateDirectory(directory.PathExport, directoryMode)
             |> ignore<DirectoryInfo>
+            // 作成時の権限は新しく作ったディレクトリにしか付かないので、既にあったディレクトリも狭める。
+            // 持ち主の外へ開いた権限だけを外し、持ち主の権限は利用者が付けたまま残す。
+            let current = File.GetUnixFileMode directory.PathExport
+            let narrowed = current &&& directoryMode
+
+            if narrowed <> current then
+                File.SetUnixFileMode(directory.PathExport, narrowed)
     with (:? IOException | :? UnauthorizedAccessException) as error ->
         unwritable $"%s{directory.PathDisplay}を作れません: %s{error.Message}"
 
