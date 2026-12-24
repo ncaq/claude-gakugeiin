@@ -83,6 +83,16 @@ let load (directory: IAbsoluteDirectoryPath) (session: Session.Id) : Task<BetaMe
             return stored.Messages |> List.map BetaMessageParam
     }
 
+/// 書きかけの一時ファイルを消す。
+/// 保存の失敗を報告する途中で呼ぶので、消せなくても元の失敗を隠さないように、消せない理由は捨てる。
+/// 残った一時ファイルは、会話のファイルとは名前が違うので続きの会話からは読まれない。
+let private discard (temporary: IAbsoluteFilePath) : unit =
+    try
+        File.Delete temporary.PathExport
+    with :? IOException
+         | :? UnauthorizedAccessException ->
+        ()
+
 /// 会話を新しい識別子で保存する。
 /// 書きかけのファイルを続きの会話から読まないように、別の名前で書き終えてから名前を変える。
 /// 回答を受け取った後に呼ぶので、保存できなくても失敗にはせず、保存しなかった理由を返す。
@@ -117,7 +127,7 @@ let save (directory: IAbsoluteDirectoryPath) (messages: BetaMessageParam list) :
             File.Move(temporary.PathExport, target.PathExport)
             return Session.Saved session
         with (:? IOException | :? UnauthorizedAccessException) as error ->
-            File.Delete temporary.PathExport
+            discard temporary
 
             return
                 Session.NotSaved
