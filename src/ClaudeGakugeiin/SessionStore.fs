@@ -11,7 +11,7 @@ open Singulink.IO
 /// 会話のファイルの中身。
 type Stored =
     {
-        /// Messages APIへ送ったメッセージと、最後の応答のassistantのターン。
+        /// 最初のリクエストのメッセージと、各ラウンドの応答のassistantのターン。
         /// thinkingブロックの署名やツールのブロックを改変するとAPIが断るので、公式SDKの型に読み直さずにJSONのまま持つ。
         Messages: JsonElement list
     }
