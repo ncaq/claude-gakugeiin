@@ -222,6 +222,29 @@ let ``the session can be read only by its owner`` () : Task =
             Assert.Equal(ownerOnly, File.GetUnixFileMode world.Settings.SessionDirectory.PathExport)
     }
 
+// 識別子は保存した時刻を含むので、一覧も他のユーザに見せない。
+[<Fact>]
+let ``an existing session directory open to others is narrowed to its owner`` () : Task =
+    task {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Unixの権限がありません。")
+        use world = new World()
+        let directory = world.Settings.SessionDirectory
+        directory.Create()
+
+        File.SetUnixFileMode(
+            directory.PathExport,
+            ownerOnly
+            ||| UnixFileMode.GroupRead
+            ||| UnixFileMode.GroupExecute
+            ||| UnixFileMode.OtherRead
+            ||| UnixFileMode.OtherExecute
+        )
+
+        let! _ = askSession world [ "--prompt"; "hello" ]
+
+        Assert.Equal(ownerOnly, File.GetUnixFileMode directory.PathExport)
+    }
+
 [<Fact>]
 let ``a failed ask saves no session`` () : Task =
     task {
