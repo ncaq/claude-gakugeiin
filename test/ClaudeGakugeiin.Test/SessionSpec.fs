@@ -178,6 +178,19 @@ let ``a failed ask saves no session`` () : Task =
         )
     }
 
+// 回答を受け取った後で保存できないと分かることが無いように、APIへ問い合わせる前に保存先を用意する。
+[<Fact>]
+let ``a session directory that cannot be made fails before touching the outside`` () : Task =
+    task {
+        use world = new World()
+        // 保存先のディレクトリと同じパスに通常のファイルを置いて、ディレクトリを作れなくする。
+        File.WriteAllText((world.Directory.File "session").PathExport, "")
+        let! outcome = ask world [ "--prompt"; "hello" ]
+
+        Assert.Equal("session_unwritable", (failure outcome).Type)
+        assertUntouched world
+    }
+
 [<Fact>]
 let ``an unknown session fails before touching the outside`` () : Task =
     task {
