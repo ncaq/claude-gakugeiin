@@ -20,6 +20,11 @@ type ServerToolUseOutput =
 /// 成功した時に標準出力へ出すJSON。
 type AskOutput =
     {
+        /// このターンまでの会話を保存した識別子。`--session`へ渡すと、この続きから会話できる。
+        /// 保存しなかった時は欄ごと省く。
+        SessionId: string option
+        /// 会話を保存しなかった理由。保存した時は欄ごと省く。
+        Warning: string option
         /// 応答が伝えてきた、実際に使われたモデルのID。
         Model: string
         /// 指定したeffort。指定を省いた時は欄ごと省く。
@@ -58,7 +63,8 @@ let writeResult (writer: TextWriter) (secret: Secret.Registry) (output: AskOutpu
     write
         writer
         { output with
-            Text = secret.Redact output.Text }
+            Text = secret.Redact output.Text
+            Warning = Option.map secret.Redact output.Warning }
 
 /// 失敗の理由を書き出す。
 /// APIは送ったリクエストの一部をエラーの説明へ写して返すことがあるので、覚えている秘密を消す。

@@ -82,7 +82,8 @@ type World
           AllowedHost = Set.singleton api.Url.Host
           AuthdSocket = authd.Socket
           AuthdTimeout = defaultArg authdTimeout (TimeSpan.FromSeconds 5.0)
-          GithubCli = cli.PathExport }
+          GithubCli = cli.PathExport
+          SessionDirectory = directory.Path + DirectoryPath.ParseRelative "session" }
 
     interface IDisposable with
         member _.Dispose() =

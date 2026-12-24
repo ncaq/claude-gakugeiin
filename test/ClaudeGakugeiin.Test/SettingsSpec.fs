@@ -8,12 +8,19 @@ open ClaudeGakugeiin
 open ClaudeGakugeiin.Test.AskHarness
 open ClaudeGakugeiin.Test.TestPath
 
-/// 環境変数が1つも設定されていない環境。
-let private bare (_: string) : string option = None
+/// テストの環境の`HOME`。
+let private home: string = "/home/tester"
 
-/// `name`の環境変数だけが`value`に設定されている環境。
+/// 環境変数が1つも設定されていない環境。
+let private empty (_: string) : string option = None
+
+/// 会話の保存先を決めるのに要る`HOME`だけが設定されている環境。
+let private bare (requested: string) : string option =
+    if requested = "HOME" then Some home else None
+
+/// `HOME`に加えて、`name`の環境変数だけが`value`に設定されている環境。
 let private only (name: string) (value: string) (requested: string) : string option =
-    if requested = name then Some value else None
+    if requested = name then Some value else bare requested
 
 [<Fact>]
 let ``the defaults point at the production API and the authd of the Muse runtime`` () =
@@ -112,3 +119,59 @@ let ``the authd socket does not change the other settings`` () =
     Assert.Equal<Set<string>>(untouched.AllowedHost, overridden.AllowedHost)
     Assert.Equal(untouched.AuthdTimeout, overridden.AuthdTimeout)
     Assert.Equal(untouched.GithubCli, overridden.GithubCli)
+    Assert.Equal<IAbsoluteDirectoryPath>(untouched.SessionDirectory, overridden.SessionDirectory)
+
+[<Fact>]
+let ``sessions are saved under the default state directory in HOME`` () =
+    let settings = Settings.fromEnvironment bare
+
+    Assert.Equal<IAbsoluteDirectoryPath>(
+        DirectoryPath.ParseAbsolute "/home/tester/.local/state/claude-gakugeiin/session",
+        settings.SessionDirectory
+    )
+
+[<Fact>]
+let ``XDG_STATE_HOME moves the session directory`` () =
+    let settings = Settings.fromEnvironment (only "XDG_STATE_HOME" "/var/tmp/state")
+
+    Assert.Equal<IAbsoluteDirectoryPath>(
+        DirectoryPath.ParseAbsolute "/var/tmp/state/claude-gakugeiin/session",
+        settings.SessionDirectory
+    )
+
+[<Fact>]
+let ``XDG_STATE_HOME alone is enough to decide the session directory`` () =
+    let lookup (requested: string) : string option =
+        if requested = "XDG_STATE_HOME" then
+            Some "/var/tmp/state"
+        else
+            None
+
+    let settings = Settings.fromEnvironment lookup
+
+    Assert.Equal<IAbsoluteDirectoryPath>(
+        DirectoryPath.ParseAbsolute "/var/tmp/state/claude-gakugeiin/session",
+        settings.SessionDirectory
+    )
+
+// XDG Base Directoryの決まりでは、絶対パスでない値は無視する。
+[<Theory>]
+[<InlineData("relative/state")>]
+[<InlineData("")>]
+let ``an XDG_STATE_HOME that is not an absolute path is ignored`` (path: string) =
+    let settings = Settings.fromEnvironment (only "XDG_STATE_HOME" path)
+
+    Assert.Equal<IAbsoluteDirectoryPath>(
+        DirectoryPath.ParseAbsolute "/home/tester/.local/state/claude-gakugeiin/session",
+        settings.SessionDirectory
+    )
+
+[<Fact>]
+let ``without HOME nor XDG_STATE_HOME the session directory is a setting failure`` () =
+    let failure =
+        Assert.Throws<AskFailure.AskFailed>(
+            Action(fun () -> Settings.fromEnvironment empty |> ignore<Settings.Settings>)
+        )
+
+    Assert.Equal("setting_error", AskFailure.kind failure.reason)
+    Assert.Contains("HOME", AskFailure.describe failure.reason)

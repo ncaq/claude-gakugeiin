@@ -28,6 +28,7 @@
     <Compile Include="ServerToolRequestSpec.fs" />
     <Compile Include="GithubMcpSpec.fs" />
     <Compile Include="PauseTurnSpec.fs" />
+    <Compile Include="SessionSpec.fs" />
     <Compile Include="AskOutputSpec.fs" />
     <Compile Include="CredentialSpec.fs" />
     <Compile Include="ApiErrorSpec.fs" />

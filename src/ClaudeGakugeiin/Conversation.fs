@@ -19,6 +19,8 @@ type GithubAccess =
 /// 形を確かめ終えた、1回の`ask`の内容。
 type Question =
     {
+        /// 続ける会話の、これまでのメッセージ。新しい会話では空にする。
+        History: BetaMessageParam list
         Prompt: string
         System: string option
         /// 解決を終えたモデルのID。
@@ -113,9 +115,12 @@ let firstRequest (question: Question) : MessageCreateParams =
     MessageCreateParams(
         Model = question.Model,
         MaxTokens = question.MaxTokens,
-        Messages = [ BetaMessageParam(BetaUserMessageParam(Content = question.Prompt)) ],
+        Messages =
+            question.History
+            @ [ BetaMessageParam(BetaUserMessageParam(Content = question.Prompt)) ],
         // トップレベルの指定で自動キャッシュを有効にする。
         // ブレークポイントはAPIが最後のキャッシュ可能なブロックへ付け、会話が伸びるにつれて前へ進める。
+        // 続けた会話では、前のターンまでの履歴がキャッシュから読まれる。
         CacheControl = BetaCacheControlEphemeral()
     )
     |> withSystem
@@ -130,23 +135,41 @@ let isPaused (message: BetaMessage) : bool =
     |> Option.exists (fun (reason: ApiEnum<string, BetaStopReason>) ->
         reason.Value() = BetaStopReason.PauseTurn)
 
+/// 応答のコンテンツブロックを、そのまま持つassistantのターン。
+/// thinkingブロックの署名やツールのブロックを改変するとAPIが断るので、受け取ったJSONのまま送り返す。
+/// コンテンツブロックが無い応答は、APIが空のターンを断るので、ターンにしない。
+let private assistantTurn (message: BetaMessage) : BetaMessageParam option =
+    let echoed =
+        message.Content
+        |> Seq.map (fun (block: BetaContentBlock) -> BetaContentBlockParam block.Json)
+        |> List.ofSeq
+
+    match echoed with
+    | [] -> None
+    | echoed ->
+        Some(
+            BetaMessageParam(
+                BetaAssistantMessageParam(
+                    Content =
+                        BetaMessageContentParam(echoed :> IReadOnlyList<BetaContentBlockParam>)
+                )
+            )
+        )
+
 /// 中断したターンの続きを求めるリクエスト。
 /// 返ってきたコンテンツブロックを、そのままassistantのターンとして足す。
 /// 続きを促すuserのターンを足すと、APIは中断した所から再開できない。
 let continuation (previous: MessageCreateParams) (paused: BetaMessage) : MessageCreateParams =
-    let echoed =
-        paused.Content
-        |> Seq.map (fun (block: BetaContentBlock) -> BetaContentBlockParam block.Json)
-        |> List.ofSeq
+    MessageCreateParams(
+        previous,
+        Messages = List.ofSeq previous.Messages @ Option.toList (assistantTurn paused)
+    )
 
-    let turn =
-        BetaMessageParam(
-            BetaAssistantMessageParam(
-                Content = BetaMessageContentParam(echoed :> IReadOnlyList<BetaContentBlockParam>)
-            )
-        )
-
-    MessageCreateParams(previous, Messages = List.ofSeq previous.Messages @ [ turn ])
+/// 全てのラウンドを終えた後の会話。次のターンへ引き継ぐ履歴になる。
+/// 最初のリクエストのメッセージに、各ラウンドの応答をassistantのターンとして足す。
+/// 中断したターンの続きを求めた時と同じ形にして、続きの会話でも同じ履歴を送る。
+let transcript (first: MessageCreateParams) (rounds: BetaMessage list) : BetaMessageParam list =
+    List.ofSeq first.Messages @ List.choose assistantTurn rounds
 
 /// ツールの呼び出しのブロックを数える時の名前。
 /// サーバーツールはツールの名前、MCPのツールは`mcp:<サーバ名>:<ツール名>`にする。
@@ -165,7 +188,11 @@ let private blockText (block: BetaContentBlock) : string option =
 /// 全てのラウンドの応答を、1つの結果にまとめる。`rounds`には1つ以上の応答を渡す。
 /// 続きの要求はそれまでの会話を送り直すので、ラウンドごとに入力のトークンが課金される。
 /// 呼び出し側が費用を知れるように、使用量は最後のラウンドの値ではなく合計にする。
-let summarize (effort: Effort option) (rounds: BetaMessage list) : Report.AskOutput =
+let summarize
+    (saving: Session.Saving)
+    (effort: Effort option)
+    (rounds: BetaMessage list)
+    : Report.AskOutput =
     let last = List.last rounds
 
     let block =
@@ -178,7 +205,15 @@ let summarize (effort: Effort option) (rounds: BetaMessage list) : Report.AskOut
         usage
         |> List.choose (fun (usage: BetaUsage) -> Option.ofObj usage.ServerToolUse)
 
-    { Model = last.Model.Raw()
+    { SessionId =
+        match saving with
+        | Session.Saved session -> Some(Session.format session)
+        | Session.NotSaved _ -> None
+      Warning =
+        match saving with
+        | Session.Saved _ -> None
+        | Session.NotSaved reason -> Some reason
+      Model = last.Model.Raw()
       Effort = Option.map SdkEnum.name effort
       // 公式SDKがまだ知らない理由も、APIが伝えた名前のまま出す。
       StopReason =

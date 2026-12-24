@@ -12,6 +12,7 @@ open ClaudeGakugeiin.Test.AskHarness
 let private askOption: string list =
     [ "--prompt"
       "--prompt-file"
+      "--session"
       "--system"
       "--model"
       "--effort"
@@ -105,6 +106,10 @@ let ``the help of ask names every effort the SDK knows`` () : Task =
 [<InlineData("ask --prompt hello --tool-max-uses -1")>]
 [<InlineData("ask --prompt hello --effort extreme")>]
 [<InlineData("ask --prompt hello --github-mcp everything")>]
+// 識別子はファイル名に使うので、パスとして働く文字列を外へ触れる前に断る。
+[<InlineData("ask --prompt hello --session ../../etc/passwd")>]
+[<InlineData("ask --prompt hello --session 0192f0c0d4f17b5e8a3c6f2d1e0b9a87")>]
+[<InlineData("ask --prompt hello --session")>]
 [<InlineData("ask --prompt hello --prompt again")>]
 [<InlineData("ask --prompt hello --model opus --model haiku")>]
 let ``a usage error explains itself on standard error without touching the outside``

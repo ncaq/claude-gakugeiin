@@ -17,6 +17,12 @@ type Reason =
     | NoActiveModel of line: ModelLine
     /// `--tools`に未知の名前があった。
     | UnknownTool of name: string
+    /// 続ける会話が保存されていなかった。
+    | SessionNotFound of session: Session.Id
+    /// 続ける会話を読めなかった。
+    | SessionUnreadable of session: Session.Id * detail: string
+    /// 会話を保存できなかった。
+    | SessionUnwritable of detail: string
     /// 環境変数の値を、設定として読めなかった。
     | InvalidSetting of variable: string * detail: string
     /// GitHubのトークンを取り出せなかった。
@@ -55,6 +61,9 @@ let kind (reason: Reason) : string =
     | UnknownModel _ -> "unknown_model"
     | NoActiveModel _ -> "no_active_model"
     | UnknownTool _ -> "unknown_tool"
+    | SessionNotFound _ -> "session_not_found"
+    | SessionUnreadable _ -> "session_unreadable"
+    | SessionUnwritable _ -> "session_unwritable"
     | InvalidSetting _ -> "setting_error"
     | GithubTokenUnavailable _ -> "github_token_unavailable"
     | CredentialUnavailable _ -> "credential_error"
@@ -76,6 +85,9 @@ let describe (reason: Reason) : string =
     | UnknownTool name ->
         let tools = CommaList.join ServerTool.choice
         $"未知のサーバーツールです: %s{name}。%s{tools}から選んでください。"
+    | SessionNotFound session -> $"会話が保存されていません: %s{Session.format session}"
+    | SessionUnreadable(session, detail) -> $"会話を読めません: %s{Session.format session}: %s{detail}"
+    | SessionUnwritable detail -> $"会話を保存できません: %s{detail}"
     | InvalidSetting(variable, detail) -> $"環境変数%s{variable}の値を読めません: %s{detail}"
     | GithubTokenUnavailable detail -> $"GitHubのトークンを取り出せません: %s{detail}"
     | CredentialUnavailable detail -> $"authdからサロゲートを受け取れません: %s{detail}"
@@ -94,6 +106,9 @@ let status (reason: Reason) : HttpStatusCode option =
     | UnknownModel _
     | NoActiveModel _
     | UnknownTool _
+    | SessionNotFound _
+    | SessionUnreadable _
+    | SessionUnwritable _
     | InvalidSetting _
     | GithubTokenUnavailable _
     | CredentialUnavailable _

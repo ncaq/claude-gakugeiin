@@ -31,6 +31,7 @@ module Ask =
     type Args =
         | [<Unique>] Prompt of text: string
         | [<Unique>] Prompt_File of path: string
+        | [<Unique>] Session of id: string
         | [<Unique>] System of text: string
         | [<Unique>] Model of specifier: string
         | [<Unique>] Effort of level: string
@@ -46,6 +47,9 @@ module Ask =
                 match this with
                 | Prompt _ -> "プロンプト。--prompt-fileとどちらか一方を渡す。"
                 | Prompt_File _ -> "プロンプトを読む、UTF-8のファイルのパス。"
+                | Session _ ->
+                    "続ける会話の識別子。以前の結果のsession_idを渡すと、その会話の続きとしてプロンプトを送る。"
+                    + "会話の履歴だけを引き継ぎ、モデルやシステムプロンプトなどの指定は引き継がない。"
                 | System _ -> "システムプロンプト。"
                 | Model _ ->
                     $"%s{CommaList.join ModelSelection.familyChoice}のいずれかのファミリー。"
@@ -79,7 +83,7 @@ module RootCommand =
         interface IArgParserTemplate with
             member this.Usage =
                 match this with
-                | Ask _ -> "プロンプトを1つ送り、回答をJSONで表示する。"
+                | Ask _ -> "プロンプトを1つ送り、回答をJSONで表示する。--sessionで以前の会話を続けられる。"
 
 /// プロンプトの渡し方。
 type PromptSource =
@@ -93,6 +97,8 @@ type PromptSource =
 type AskOption =
     {
         Prompt: PromptSource
+        /// 続ける会話。`None`は新しい会話を始める。
+        Session: Session.Id option
         System: string option
         Model: string
         /// `None`は、effortを送らずにモデルの既定に任せる。
@@ -135,6 +141,13 @@ let inline private positive (number: ^Number) : ^Number =
 let private parseTimeout (seconds: int) : TimeSpan =
     TimeSpan.FromSeconds(float (positive seconds))
 
+/// 続ける会話の識別子を読む。
+/// 識別子はファイル名に使うので、形の違うものは外へ触れる前に使い方の誤りにする。
+let private parseSession (text: string) : Session.Id =
+    match Session.tryParse text with
+    | Some session -> session
+    | None -> raise (ArgumentException $"%s{text}は会話の識別子ではありません。以前の結果のsession_idを渡してください。")
+
 /// プロンプトの渡し方を読む。`--prompt`と`--prompt-file`のどちらか一方だけを受け付ける。
 let private promptSource (args: ParseResults<Ask.Args>) : PromptSource =
     match
@@ -166,6 +179,7 @@ let private githubScope (args: ParseResults<Ask.Args>) : GithubMcp.Scope option 
 /// 形の誤りは、Arguが使い方の誤りとして送出する。
 let askOption (args: ParseResults<Ask.Args>) : AskOption =
     { Prompt = promptSource args
+      Session = args.TryPostProcessResult(Ask.Session, parseSession)
       System = args.TryGetResult Ask.System
       Model = args.GetResult(Ask.Model, defaultValue = SdkEnum.name ModelSelection.defaultFamily)
       Effort =
