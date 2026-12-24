@@ -65,6 +65,21 @@ let private ownerOnly: UnixFileMode =
 let private assertNothingSaved (world: World) : unit =
     Assert.Empty(Directory.EnumerateFileSystemEntries world.Settings.SessionDirectory.PathExport)
 
+// 中断したassistantのターンの直後にuserのターンを足した履歴は、APIが断るおそれがある。
+[<Fact>]
+let ``a turn given up while still paused is answered but not saved`` () : Task =
+    task {
+        use world = new World()
+        world.Api.StubMessage [ stream searching ]
+        let! outcome = ask world [ "--prompt"; "hello" ]
+
+        let output = success outcome
+        Assert.Equal("pause_turn", output.StopReason)
+        Assert.Equal(None, output.SessionId)
+        Assert.True(output.Warning.IsSome, "保存しなかった理由がありません。")
+        assertNothingSaved world
+    }
+
 // 回答は課金を済ませて受け取ったものなので、保存できなくても捨てない。
 [<Fact>]
 let ``an answer that cannot be saved is still printed with a warning`` () : Task =
