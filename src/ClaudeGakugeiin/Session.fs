@@ -28,3 +28,11 @@ let tryParse (text: string) : Id option =
 
 /// 識別子を表示する形にする。
 let format (id: Id) : string = string id
+
+/// 1回の`ask`の会話を、続けられるように保存できたかどうか。
+/// 回答は課金を済ませて受け取ったものなので、保存しなかった時も回答は呼び出し側へ返す。
+type Saving =
+    /// 会話を保存した。
+    | Saved of session: Id
+    /// 会話を保存しなかった。`reason`は呼び出し側へ伝える理由。
+    | NotSaved of reason: string

@@ -83,9 +83,10 @@ let load (directory: IAbsoluteDirectoryPath) (session: Session.Id) : Task<BetaMe
             return stored.Messages |> List.map BetaMessageParam
     }
 
-/// 会話を新しい識別子で保存して、その識別子を返す。
+/// 会話を新しい識別子で保存する。
 /// 書きかけのファイルを続きの会話から読まないように、別の名前で書き終えてから名前を変える。
-let save (directory: IAbsoluteDirectoryPath) (messages: BetaMessageParam list) : Task<Session.Id> =
+/// 回答を受け取った後に呼ぶので、保存できなくても失敗にはせず、保存しなかった理由を返す。
+let save (directory: IAbsoluteDirectoryPath) (messages: BetaMessageParam list) : Task<Session.Saving> =
     task {
         let session = Session.create ()
         let target = sessionFile directory session
@@ -114,9 +115,11 @@ let save (directory: IAbsoluteDirectoryPath) (messages: BetaMessageParam list) :
                 }
 
             File.Move(temporary.PathExport, target.PathExport)
+            return Session.Saved session
         with (:? IOException | :? UnauthorizedAccessException) as error ->
             File.Delete temporary.PathExport
-            unwritable $"%s{target.PathDisplay}へ書けません: %s{error.Message}"
 
-        return session
+            return
+                Session.NotSaved
+                    $"会話を保存できないので、この会話は続けられません: %s{target.PathDisplay}: %s{error.Message}"
     }

@@ -189,7 +189,7 @@ let private blockText (block: BetaContentBlock) : string option =
 /// 続きの要求はそれまでの会話を送り直すので、ラウンドごとに入力のトークンが課金される。
 /// 呼び出し側が費用を知れるように、使用量は最後のラウンドの値ではなく合計にする。
 let summarize
-    (session: Session.Id)
+    (saving: Session.Saving)
     (effort: Effort option)
     (rounds: BetaMessage list)
     : Report.AskOutput =
@@ -205,7 +205,14 @@ let summarize
         usage
         |> List.choose (fun (usage: BetaUsage) -> Option.ofObj usage.ServerToolUse)
 
-    { SessionId = Session.format session
+    { SessionId =
+        match saving with
+        | Session.Saved session -> Some(Session.format session)
+        | Session.NotSaved _ -> None
+      Warning =
+        match saving with
+        | Session.Saved _ -> None
+        | Session.NotSaved reason -> Some reason
       Model = last.Model.Raw()
       Effort = Option.map SdkEnum.name effort
       // 公式SDKがまだ知らない理由も、APIが伝えた名前のまま出す。

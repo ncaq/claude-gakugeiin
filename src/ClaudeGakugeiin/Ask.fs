@@ -153,8 +153,8 @@ let run
         let first = Conversation.firstRequest question
         let! round = converse client option.Timeout first
 
-        let! session =
+        let! saving =
             SessionStore.save settings.SessionDirectory (Conversation.transcript first round)
 
-        return Conversation.summarize session option.Effort round
+        return Conversation.summarize saving option.Effort round
     }

@@ -67,6 +67,11 @@ claude-gakugeiin ask --session '<前の結果のsession_id>' --prompt '夕焼け
 会話にはツールで調べた非公開の内容が含まれることがあります。
 要らなくなった会話はファイルを消してください。
 
+回答を受け取った後で会話を保存できなかった時も、
+回答は成功として出します。
+その時は`session_id`を省き、
+保存しなかった理由を`warning`に書きます。
+
 ## Development
 
 ### Setup
