@@ -52,7 +52,53 @@ let private assertUser (text: string) (message: MessageParam) : unit =
 let private askSession (world: World) (option: string list) : Task<string> =
     task {
         let! outcome = ask world option
-        return (success outcome).SessionId
+        let output = success outcome
+        Assert.Equal(None, output.Warning)
+        return Option.get output.SessionId
+    }
+
+/// 持ち主だけが読み書きできるディレクトリの権限。
+let private ownerOnly: UnixFileMode =
+    UnixFileMode.UserRead ||| UnixFileMode.UserWrite ||| UnixFileMode.UserExecute
+
+/// 保存先のディレクトリに何も無いことを確かめる。
+let private assertNothingSaved (world: World) : unit =
+    Assert.Empty(Directory.EnumerateFileSystemEntries world.Settings.SessionDirectory.PathExport)
+
+// 回答は課金を済ませて受け取ったものなので、保存できなくても捨てない。
+[<Fact>]
+let ``an answer that cannot be saved is still printed with a warning`` () : Task =
+    task {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "ディレクトリの権限で書き込みを止められません。")
+        use world = new World()
+        let directory = world.Settings.SessionDirectory
+        directory.Create()
+        // 保存先のディレクトリは用意できるが、その中へは書けないようにする。
+        File.SetUnixFileMode(directory.PathExport, UnixFileMode.UserRead ||| UnixFileMode.UserExecute)
+
+        try
+            // 権限を無視できる実行者では、保存に失敗する状況を作れない。
+            let probe = directory + parseRelativeFile "probe"
+
+            let writable =
+                try
+                    File.WriteAllText(probe.PathExport, "")
+                    File.Delete probe.PathExport
+                    true
+                with :? UnauthorizedAccessException ->
+                    false
+
+            Assert.SkipWhen(writable, "保存先のディレクトリへの書き込みを権限で止められません。")
+            let! outcome = ask world [ "--prompt"; "hello" ]
+
+            let output = success outcome
+            Assert.Equal("こんにちは", output.Text)
+            Assert.Equal(None, output.SessionId)
+            Assert.True(output.Warning.IsSome, "保存しなかった理由がありません。")
+            assertNothingSaved world
+        finally
+            // 一時ディレクトリを片付けられるように、権限を戻す。
+            File.SetUnixFileMode(directory.PathExport, ownerOnly)
     }
 
 [<Fact>]
@@ -158,10 +204,7 @@ let ``the session can be read only by its owner`` () : Task =
                 File.GetUnixFileMode (sessionFile world session).PathExport
             )
 
-            Assert.Equal(
-                UnixFileMode.UserRead ||| UnixFileMode.UserWrite ||| UnixFileMode.UserExecute,
-                File.GetUnixFileMode world.Settings.SessionDirectory.PathExport
-            )
+            Assert.Equal(ownerOnly, File.GetUnixFileMode world.Settings.SessionDirectory.PathExport)
     }
 
 [<Fact>]
@@ -172,10 +215,7 @@ let ``a failed ask saves no session`` () : Task =
         let! outcome = ask world [ "--prompt"; "hello" ]
 
         Assert.Equal("api_error", (failure outcome).Type)
-
-        Assert.Empty(
-            Directory.EnumerateFileSystemEntries world.Settings.SessionDirectory.PathExport
-        )
+        assertNothingSaved world
     }
 
 // 回答を受け取った後で保存できないと分かることが無いように、APIへ問い合わせる前に保存先を用意する。

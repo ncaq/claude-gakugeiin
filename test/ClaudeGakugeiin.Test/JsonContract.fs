@@ -36,8 +36,10 @@ type UsageOutput =
 /// `ask`が成功した時に標準出力へ出すJSON。
 type AskOutput =
     {
-        /// このターンまでの会話を保存した識別子。
-        SessionId: string
+        /// このターンまでの会話を保存した識別子。保存しなかった時は`None`。
+        SessionId: string option
+        /// 会話を保存しなかった理由。保存した時は`None`。
+        Warning: string option
         /// 応答が伝えてきた、実際に使われたモデルのID。
         Model: string
         /// 指定したeffort。指定を省いた時は`None`。
