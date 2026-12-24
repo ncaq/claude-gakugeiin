@@ -16,6 +16,8 @@ type Settings =
         AuthdTimeout: TimeSpan
         /// GitHubのトークンを取り出すGitHub CLIのコマンド。
         GithubCli: string
+        /// 会話を保存するディレクトリ。
+        SessionDirectory: IAbsoluteDirectoryPath
     }
 
 /// Claude APIの本番のホスト。
@@ -40,6 +42,39 @@ let private resolveSocket (path: string) : IAbsoluteFilePath =
             )
         )
 
+/// 状態のディレクトリの下で、会話を保存するディレクトリ。
+let private sessionSubdirectory: IRelativeDirectoryPath =
+    DirectoryPath.ParseRelative "claude-gakugeiin/session"
+
+/// 空でない絶対パスとして読めるディレクトリのパス。
+let private tryAbsoluteDirectory (path: string) : IAbsoluteDirectoryPath option =
+    if String.IsNullOrWhiteSpace path then
+        None
+    else
+        try
+            Some(DirectoryPath.ParseAbsolute path)
+        with :? ArgumentException ->
+            None
+
+/// 会話を保存するディレクトリを決める。
+/// XDG Base Directoryの決まりに従い、`XDG_STATE_HOME`が絶対パスでなければ`HOME`の下の既定の場所を使う。
+let private resolveSessionDirectory (lookup: string -> string option) : IAbsoluteDirectoryPath =
+    let stateHome =
+        match lookup "XDG_STATE_HOME" |> Option.bind tryAbsoluteDirectory with
+        | Some stateHome -> stateHome
+        | None ->
+            match lookup "HOME" |> Option.bind tryAbsoluteDirectory with
+            | Some home -> home + DirectoryPath.ParseRelative ".local/state"
+            | None ->
+                AskFailure.fail (
+                    AskFailure.InvalidSetting(
+                        "HOME",
+                        "会話を保存する場所を決めるために、XDG_STATE_HOMEかHOMEへ絶対パスを設定してください。"
+                    )
+                )
+
+    stateHome + sessionSubdirectory
+
 /// 既定の設定。環境変数を読むのはここだけにする。
 /// `lookup`は環境変数の名前から値を引く。
 /// 環境変数の値を読めない時は、`AskFailure.AskFailed`を送出する。
@@ -55,4 +90,5 @@ let fromEnvironment (lookup: string -> string option) : Settings =
       AllowedHost = Set.singleton productionHost
       AuthdSocket = resolveSocket authdSocket
       AuthdTimeout = TimeSpan.FromSeconds 5.0
-      GithubCli = "gh" }
+      GithubCli = "gh"
+      SessionDirectory = resolveSessionDirectory lookup }

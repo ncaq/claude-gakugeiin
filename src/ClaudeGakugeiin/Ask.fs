@@ -124,6 +124,12 @@ let run
         let tool, selection = validate option prompt
 
         // 手元で済むことを、APIへ問い合わせる前に済ませる。
+        let! history =
+            match option.Session with
+            | Some session -> SessionStore.load settings.SessionDirectory session
+            | None -> Task.FromResult []
+
+        SessionStore.prepare settings.SessionDirectory
         let! github = githubAccess settings secret option.GithubScope
 
         use authd = Authd.connect settings.AuthdSocket
@@ -134,7 +140,8 @@ let run
         let! model = resolveModel client option.Timeout selection
 
         let question: Conversation.Question =
-            { Prompt = prompt
+            { History = history
+              Prompt = prompt
               System = option.System
               Model = model
               Effort = option.Effort
@@ -143,6 +150,11 @@ let run
               ToolMaxUses = option.ToolMaxUses
               Github = github }
 
-        let! round = converse client option.Timeout (Conversation.firstRequest question)
-        return Conversation.summarize option.Effort round
+        let first = Conversation.firstRequest question
+        let! round = converse client option.Timeout first
+
+        let! session =
+            SessionStore.save settings.SessionDirectory (Conversation.transcript first round)
+
+        return Conversation.summarize session option.Effort round
     }

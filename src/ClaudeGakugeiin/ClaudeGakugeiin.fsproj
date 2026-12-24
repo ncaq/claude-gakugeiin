@@ -17,6 +17,7 @@
     <Compile Include="ServerTool.fs" />
     <Compile Include="GithubMcp.fs" />
     <Compile Include="Secret.fs" />
+    <Compile Include="Session.fs" />
     <Compile Include="AskFailure.fs" />
     <Compile Include="JsonCodec.fs" />
     <Compile Include="Surrogate.fs" />
@@ -26,6 +27,7 @@
     <Compile Include="Conversation.fs" />
     <Compile Include="Authd.fs" />
     <Compile Include="GithubCli.fs" />
+    <Compile Include="SessionStore.fs" />
     <Compile Include="ClaudeApi.fs" />
     <Compile Include="Ask.fs" />
     <Compile Include="Program.fs" />
