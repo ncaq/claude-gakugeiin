@@ -96,14 +96,17 @@ let load (directory: IAbsoluteDirectoryPath) (session: Session.Id) : Task<BetaMe
 let private discard (temporary: IAbsoluteFilePath) : unit =
     try
         File.Delete temporary.PathExport
-    with :? IOException
-         | :? UnauthorizedAccessException ->
-        ()
+    with
+    | :? IOException
+    | :? UnauthorizedAccessException -> ()
 
 /// 会話を新しい識別子で保存する。
 /// 書きかけのファイルを続きの会話から読まないように、別の名前で書き終えてから名前を変える。
 /// 回答を受け取った後に呼ぶので、保存できなくても失敗にはせず、保存しなかった理由を返す。
-let save (directory: IAbsoluteDirectoryPath) (messages: BetaMessageParam list) : Task<Session.Saving> =
+let save
+    (directory: IAbsoluteDirectoryPath)
+    (messages: BetaMessageParam list)
+    : Task<Session.Saving> =
     task {
         let session = Session.create ()
         let target = sessionFile directory session

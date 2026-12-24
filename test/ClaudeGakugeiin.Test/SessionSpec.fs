@@ -54,7 +54,10 @@ let private askSession (world: World) (option: string list) : Task<string> =
         let! outcome = ask world option
         let output = success outcome
         Assert.Equal(None, output.Warning)
-        return Option.get output.SessionId
+
+        match output.SessionId with
+        | Some session -> return session
+        | None -> return failwith "会話が保存されていません。"
     }
 
 /// 持ち主だけが読み書きできるディレクトリの権限。
@@ -89,7 +92,10 @@ let ``an answer that cannot be saved is still printed with a warning`` () : Task
         let directory = world.Settings.SessionDirectory
         directory.Create()
         // 保存先のディレクトリは用意できるが、その中へは書けないようにする。
-        File.SetUnixFileMode(directory.PathExport, UnixFileMode.UserRead ||| UnixFileMode.UserExecute)
+        File.SetUnixFileMode(
+            directory.PathExport,
+            UnixFileMode.UserRead ||| UnixFileMode.UserExecute
+        )
 
         try
             // 権限を無視できる実行者では、保存に失敗する状況を作れない。

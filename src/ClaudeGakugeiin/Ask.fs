@@ -158,8 +158,7 @@ let run
         let! saving =
             if Conversation.isPaused (List.last round) then
                 Task.FromResult(
-                    Session.NotSaved
-                        $"%d{maxRound}回のリクエストの後もターンが中断したままなので、この会話は続けられません。"
+                    Session.NotSaved $"%d{maxRound}回のリクエストの後もターンが中断したままなので、この会話は続けられません。"
                 )
             else
                 SessionStore.save settings.SessionDirectory (Conversation.transcript first round)
