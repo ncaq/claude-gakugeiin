@@ -153,8 +153,16 @@ let run
         let first = Conversation.firstRequest question
         let! round = converse client option.Timeout first
 
+        // 中断したまま打ち切った会話を続けると、中断したassistantのターンの直後にuserのターンを足すことになる。
+        // 結果の無いツールの呼び出しが残った履歴はAPIが断るおそれがあるので、続けられる会話として保存しない。
         let! saving =
-            SessionStore.save settings.SessionDirectory (Conversation.transcript first round)
+            if Conversation.isPaused (List.last round) then
+                Task.FromResult(
+                    Session.NotSaved
+                        $"%d{maxRound}回のリクエストの後もターンが中断したままなので、この会話は続けられません。"
+                )
+            else
+                SessionStore.save settings.SessionDirectory (Conversation.transcript first round)
 
         return Conversation.summarize saving option.Effort round
     }
