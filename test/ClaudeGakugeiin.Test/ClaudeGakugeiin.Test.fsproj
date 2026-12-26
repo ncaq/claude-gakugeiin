@@ -44,7 +44,7 @@
       xunit.runner.visualstudioを通すVSTestの経路に揃えます。
     -->
     <!-- Claude APIの偽のサーバを立てて、公式SDKが送るリクエストを検査します。 -->
-    <PackageReference Include="WireMock.Net.Minimal" Version="2.37.0" />
+    <PackageReference Include="WireMock.Net.Minimal" Version="2.38.0" />
     <!--
       WireMock.Net.Minimal 2.37.0が依存するScriban.Signed 7.6.1には、
       7.7.0で直った勧告(GHSA-v334-qxv6-2844とGHSA-wgrx-v6cg-q42q)が当たります。
