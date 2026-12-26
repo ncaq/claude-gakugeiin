@@ -9,7 +9,37 @@ on:
 permissions: {}
 
 jobs:
+  # Renovate leaves the generated NuGet lock files stale,
+  # so regenerate them before the review to avoid pointless findings about the mismatch.
+  update-deps:
+    # Secrets are unavailable to pull requests from forks, and we cannot commit to them.
+    if: >-
+      startsWith(github.head_ref, 'renovate/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read # Read repository contents for checkout
+      id-token: write # niks3 OIDC authentication
+    # actionlint does not support the `$/` syntax for reusable workflows yet.
+    # At the job level `./` also resolves to the same commit as the caller,
+    # so it does not depend on the runtime filesystem state.
+    uses: ./.github/workflows/update-deps.yml # zizmor: ignore[self-repository]
+    secrets:
+      UPDATE_DEPS_APP_PRIVATE_KEY: ${{ secrets.UPDATE_DEPS_APP_PRIVATE_KEY }}
+
   workflow:
+    needs: update-deps
+    # Review when update-deps is not applicable (skipped) or had nothing to commit.
+    # When it did commit, the new commit triggers this workflow again through synchronize,
+    # so the outdated revision is not reviewed.
+    # `!cancelled()` is required because a skipped dependency skips this job by default.
+    if: >-
+      !cancelled() && (
+        needs.update-deps.result == 'skipped' ||
+        (
+          needs.update-deps.result == 'success' &&
+          needs.update-deps.outputs.committed != 'true'
+        )
+      )
     # Reusable workflows are constrained by the caller's permissions,
     # so they must be explicitly declared here.
     # Claude GitHub App manages its own token, so only minimal permissions are needed.

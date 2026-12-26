@@ -124,7 +124,8 @@ Nixのビルドが読むロックファイルを再生成します。
 nix run '.#update-deps'
 ```
 
-Renovateのブランチでは`update-deps`ワークフローが再生成をコミットします。
+RenovateのPRでは`Kyosei`ワークフローがレビューの前に`update-deps`ワークフローを呼び出し、
+再生成をコミットします。
 コミットにはGitHub Appを使うので、
 リポジトリ変数`UPDATE_DEPS_APP_CLIENT_ID`とシークレット`UPDATE_DEPS_APP_PRIVATE_KEY`を設定してください。
 

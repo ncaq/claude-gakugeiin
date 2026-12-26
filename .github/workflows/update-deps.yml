@@ -13,13 +13,19 @@ name: update-deps
 #
 # NuGetと関係のない更新でも起動しますが、
 # 再生成したファイルに差分が無ければ何もせず終わるので対象を絞っていません。
-# Renovateがrebaseで強制pushすると、
-# GitHubが見る差分にはこのワークフローが足したコミットの巻き戻ししか現れないため、
-# PackageReferenceを持つファイルで絞ると、
-# 再生成したファイルが古いまま復旧しない経路ができてしまいます。
 on:
-  push:
-    branches: [renovate/**]
+  # RenovateのPRでは`kyosei.yml`から呼び出されます。
+  # 独立してpushで起動するとレビューとの順序を保証できず、
+  # 再生成前の不整合なコミットがレビューされてしまうためです。
+  workflow_call:
+    secrets:
+      UPDATE_DEPS_APP_PRIVATE_KEY:
+        description: 再生成したファイルをコミットするGitHub Appの秘密鍵
+        required: false
+    outputs:
+      committed:
+        description: 再生成したファイルをコミットした場合に`true`
+        value: ${{ jobs.commit.outputs.committed }}
   # Renovateの更新を待たずに動作を確かめられるようにします。
   # 選んだブランチへそのままコミットするので、
   # 試す時は`renovate/`で始まる使い捨てのブランチを使ってください。
@@ -27,8 +33,9 @@ on:
 
 permissions: {}
 
+# 呼び出された時の`github.workflow`は呼び出し元の名前になるので使いません。
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: update-deps-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 # 再生成とコミットはジョブを分けています。
@@ -51,6 +58,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # pull_requestの既定はマージコミットなので、
+          # コミット先になるブランチの先頭を明示します。
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: ncaq/nix-composite-action@a1ae154968e9b2bbbefa6f0aabaa00b264ffcf04 # v4.3.1
       - run: nix run '.#update-deps'
@@ -81,6 +91,8 @@ jobs:
     runs-on: ubuntu-26.04
     permissions: {}
     timeout-minutes: 5
+    outputs:
+      committed: ${{ steps.commit.outputs.committed }}
     # このジョブはリポジトリをcheckoutせず、リポジトリやパッケージのコードを一切実行しません。
     steps:
       # 再生成のジョブが侵害されていても、
@@ -119,9 +131,12 @@ jobs:
           private-key: ${{ secrets.UPDATE_DEPS_APP_PRIVATE_KEY }}
           permission-contents: write # 再生成したファイルのコミット
       - name: Commit regenerated files
+        id: commit
         env:
           ADDITIONS: ${{ needs.regenerate.outputs.additions }}
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           # Gitでコミットせず`createCommitOnBranch`で作るのは、
@@ -131,8 +146,8 @@ jobs:
           # 再生成の間にブランチが進んでいた時は古い内容で上書きせず失敗します。
           jq --null-input \
             --arg repository "$GITHUB_REPOSITORY" \
-            --arg branch "$GITHUB_REF_NAME" \
-            --arg head "$GITHUB_SHA" \
+            --arg branch "$HEAD_BRANCH" \
+            --arg head "$HEAD_SHA" \
             --argjson additions "$ADDITIONS" \
             '{
               query: "mutation ($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
@@ -146,3 +161,4 @@ jobs:
               }
             }' |
             gh api graphql --input - --silent
+          echo "committed=true" >> "$GITHUB_OUTPUT"
