@@ -1,8 +1,8 @@
 [
   {
     "pname": "Anthropic",
-    "version": "13.23.0",
-    "hash": "sha256-2hUiIlaBs2/cyGmMWtsz2+TrCyl3ZCjOrh1L3DeSFDw="
+    "version": "13.25.0",
+    "hash": "sha256-GPatonrjTL5Q8SJvgBYot9TBzKUf9f6tvfvNipSMQgM="
   },
   {
     "pname": "AnyOf",
