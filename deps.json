@@ -571,28 +571,28 @@
   },
   {
     "pname": "WireMock.Net.Abstractions",
-    "version": "2.38.0",
-    "hash": "sha256-2mUmImH0QtEiQkF6FotqlLWZ4/YtHgYsoMNJTr0Z0ZM="
+    "version": "2.39.0",
+    "hash": "sha256-H5qKncTOA8Pxf6XlX7A3BzAR5uMBV61vJh+oUtUjbvk="
   },
   {
     "pname": "WireMock.Net.Minimal",
-    "version": "2.38.0",
-    "hash": "sha256-nBjfgI508v52cILS0gC/mvKO7EMpeID0M/ZTYU2TOqU="
+    "version": "2.39.0",
+    "hash": "sha256-XtrdQXUX+/lQJnwmyfawYhiSANdKaH3ljz0Aa7xEp5Y="
   },
   {
     "pname": "WireMock.Net.OpenApiParser",
-    "version": "2.38.0",
-    "hash": "sha256-fCDM+EWsiti0ToSF4ozlqpouWrjhYHyBRMFIQab+SLk="
+    "version": "2.39.0",
+    "hash": "sha256-NVc0os5DkzoC1GeGYLYj8K0eiovgqVpFiEe1fCV5urk="
   },
   {
     "pname": "WireMock.Net.Shared",
-    "version": "2.38.0",
-    "hash": "sha256-5XIVfR2LzQKieEKq4oGR9+XFu/fUrsSkXsEsHmbRj0Q="
+    "version": "2.39.0",
+    "hash": "sha256-8Qe/F0OGVcWCJ1Qhveaemp0zzpG86tN9y9NEgNRShtc="
   },
   {
     "pname": "WireMock.Org.Abstractions",
-    "version": "2.38.0",
-    "hash": "sha256-YVH22VbTbXfLQnxklsYG1lfj8CgtoDX2LmjLzdvYUtg="
+    "version": "2.39.0",
+    "hash": "sha256-DtDB1h5g8+Yb0uXjc5tPsRE5vG8HrUA+7cJkqdqhhd4="
   },
   {
     "pname": "XPath2",
